@@ -6,7 +6,7 @@ BT="$SDK/build-tools/$(ls "$SDK/build-tools" | sort -V | tail -1)"
 PLAT="$SDK/platforms/$(ls "$SDK/platforms" | sort -V | tail -1)/android.jar"
 echo "build-tools: $BT"; echo "platform: $PLAT"
 OUT=build; rm -rf "$OUT"; mkdir -p "$OUT/www" "$OUT/gen" "$OUT/classes" "$OUT/dex"
-cp index.html manifest.webmanifest icon-512.png "$OUT/www/"; cp -r assets "$OUT/www/"
+cp index.html manifest.webmanifest icon-512.png icon-192.png icon-180.png "$OUT/www/"; cp -r assets "$OUT/www/"
 "$BT/aapt2" compile --dir android/res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$PLAT" --manifest android/AndroidManifest.xml \
   -A "$OUT/www" --java "$OUT/gen" "$OUT/res.zip" --min-sdk-version 24 --target-sdk-version 34 \

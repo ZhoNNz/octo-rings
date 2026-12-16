@@ -35,7 +35,7 @@ jobs:
       - name: Site klasörü
         run: |
           mkdir -p site
-          cp -r index.html manifest.webmanifest icon-512.png assets site/
+          cp -r index.html manifest.webmanifest icon-512.png icon-192.png icon-180.png assets site/
           cp build/octo-rings.apk site/octo-rings.apk
       - uses: actions/upload-pages-artifact@v3
         with:
