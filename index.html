@@ -496,7 +496,7 @@ check.seq = 0;
 
 /* ---------- screens ---------- */
 function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if(id==='game') requestAnimationFrame(layout); hud(); }
-function ov(id, on){ $(id).classList.toggle('on', on); }
+function ov(id, on){ $(id).classList.toggle('on', on); if(id==='pauseOv') hushMusic(on); }
 let reward = 50;
 function winShow(){
   reward = 50 + Math.min(50, (save.level-1)*5);
@@ -566,7 +566,7 @@ window.octoBack = () => {
   const o = [...$$('.ov.on')].pop();
   if(o){
     if(o.id==='win') $('next').click();
-    else { o.classList.toggle('on', false); if(o.id==='lose') show('menu'); }
+    else { ov(o.id, false); if(o.id==='lose') show('menu'); }
     return true;
   }
   if($('game').classList.contains('on')){ $('pause').click(); return true; }
