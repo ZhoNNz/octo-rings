@@ -166,6 +166,20 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 @keyframes ringIn{from{transform:translateY(-160%);opacity:0}60%{opacity:1}}
 #board.deal .arm{animation:armIn .45s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--k)*40ms)}
 #board.deal .ring{animation:ringIn .38s cubic-bezier(.5,0,.6,1.35) both;animation-delay:calc(var(--k)*40ms + 230ms + var(--r)*70ms)}
+/* ---------- win celebration ---------- */
+@keyframes cheer{0%,100%{transform:none}35%{transform:translateY(-14%) scale(1.06)}60%{transform:translateY(2%) scale(.98)}}
+#board.cheer .arm{animation:cheer .55s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--k)*55ms)}
+#board.cheer .arm .base>img{filter:drop-shadow(0 0 10px #fff6a8) brightness(1.08)}
+#win{overflow:hidden}
+#win .rays{position:absolute;left:50%;top:38%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;z-index:0;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,240,170,.22) 0 9deg,transparent 9deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:spin 18s linear infinite}
+#win.on .card{animation:winPop .6s cubic-bezier(.3,1.6,.5,1) both}
+#win.on .bigstar{animation:starIn .8s .35s cubic-bezier(.3,1.7,.5,1) both}
+#win.on .btns{animation:fadeUp .4s .7s both}
+#win .confetti{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes winPop{0%{transform:scale(.4) translateY(30%);opacity:0}100%{transform:none;opacity:1}}
+@keyframes starIn{0%{transform:scale(0) rotate(-200deg)}100%{transform:none}}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @keyframes sway{50%{transform:rotate(-2deg) translateY(-6px)}}
 @keyframes pulse{50%{transform:scale(1.04)}}
@@ -217,7 +231,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 
 <!-- KAZANMA -->
 <div class="ov full" id="win" role="dialog" aria-label="Seviye tamamlandı">
-  <div class="sea"></div>
+  <div class="sea"></div><div class="rays"></div><canvas class="confetti" aria-hidden="true"></canvas>
   <div class="card"><img src="assets/card_win.png" alt="Tebrikler!">
     <div class="in"><h3 id="wLvl">Seviye 1</h3><svg class="bigstar" id="wStar"></svg><div class="cnt" id="wCnt">0/0</div><div class="gain"><img src="assets/coin.png" alt=""><span id="wGain">+50</span></div></div>
   </div>
@@ -531,16 +545,33 @@ function move(s, t){
   };
 }
 function check(){
-  if(G.arms.every(a=>!a.length || full(a))){ G.over = true; setTimeout(winShow, 550*save.set.speed); return; }
+  if(G.arms.every(a=>!a.length || full(a))){ G.over = true; board.classList.add('cheer'); setTimeout(()=>{ board.classList.remove('cheer'); winShow(); }, (650 + G.arms.length*55)*save.set.speed); return; }
   if(!anyMove(G.arms)){ G.over = true; setTimeout(()=>loseShow('Kaybettin! Hiç hamle kalmadı'), 450); return; }
   // moves may still exist but lead nowhere: check after the move has settled
   const snap = G, seq = ++check.seq;
   setTimeout(()=>{
     if(G !== snap || G.over || busy || seq !== check.seq) return;
-    if(OctoGen.stuck(G.arms.map(a=>a.slice()))){ G.over = true; sel = -1; render(); loseShow('Kaybettin! Sıkıştın, bu dizilişten çıkış yok'); }
+    stuckAsync(G.arms.map(a=>a.slice()), dead => {
+      if(!dead || G !== snap || G.over || seq !== check.seq) return;
+      G.over = true; sel = -1; render(); loseShow('Kaybettin! Sıkıştın, bu dizilişten çıkış yok');
+    });
   }, 120);
 }
 check.seq = 0;
+/* The dead-end search can take a few hundred ms on a phone, so it runs in a Web Worker
+   and the board never freezes. A newer move cancels a search that is still running. */
+let stuckW = null, stuckBusy = false;
+function stuckAsync(arms, cb){
+  const sync = () => setTimeout(() => cb(OctoGen.stuck(arms)), 0);
+  try{
+    if(stuckW && stuckBusy){ stuckW.terminate(); stuckW = null; }
+    if(!stuckW) stuckW = new Worker(URL.createObjectURL(new Blob([OctoGen.src + 'onmessage = e => postMessage(OctoGen.stuck(e.data));'], {type:'text/javascript'})));
+    stuckBusy = true;
+    stuckW.onmessage = e => { stuckBusy = false; cb(e.data); };
+    stuckW.onerror = e => { e.preventDefault(); stuckBusy = false; stuckW = null; sync(); };
+    stuckW.postMessage(arms);
+  }catch(e){ stuckW = null; stuckBusy = false; sync(); }
+}
 
 /* ---------- screens ---------- */
 function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if(id==='game') requestAnimationFrame(layout); hud(); if(id==='menu'){ musicHush = false; if(musicKey && musicKey !== menuTrack && !MENU_TRACKS.includes(musicKey)) pickMenuTrack(); } if(AC) music(); }
@@ -554,6 +585,41 @@ function winShow(){
   $('double').disabled = false;
   save.coins += reward; save.level++; G = null; store(); snapshot();
   hushMusic(true); sfx('win'); buzz([40,60,40,60,120]); ov('win', true); hud();
+  countUp($('wGain'), reward, 900); confetti();
+}
+function countUp(el, to, ms){
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0)/ms); el.textContent = '+' + Math.round(to * (1 - Math.pow(1-k, 3))); if(k < 1) requestAnimationFrame(step); };
+  el.textContent = '+0'; setTimeout(()=>requestAnimationFrame(step), 450);
+}
+/* Confetti in the game's own shapes: little rings in the level colours, stars and paper strips. */
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('win').querySelector('.confetti'), dpr = Math.min(2, devicePixelRatio || 1);
+  const W = cv.clientWidth, H = cv.clientHeight; cv.width = W*dpr; cv.height = H*dpr;
+  const x = cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+  const cols = COLORS.slice(0, 8), P = [], u = Math.min(W, H)/40;
+  const add = (px, py, vx, vy) => P.push({x:px, y:py, vx, vy, r:Math.random()*6.3, vr:(Math.random()-.5)*.3,
+    k:Math.random() < .4 ? 'ring' : Math.random() < .35 ? 'star' : 'strip', c:cols[Math.random()*cols.length|0], s:u*(.7+Math.random()*.6), w:Math.random()*6.3});
+  for(let i = 0; i < 55; i++){ add(-10, H*.75, 4+Math.random()*9, -(12+Math.random()*10)); add(W+10, H*.75, -(4+Math.random()*9), -(12+Math.random()*10)); }
+  let rain = 0;
+  const t0 = performance.now(); clearInterval(confetti.t); cancelAnimationFrame(confetti.f);
+  confetti.t = setInterval(()=>{ if(++rain > 14) return clearInterval(confetti.t); for(let i = 0; i < 6; i++) add(Math.random()*W, -20, (Math.random()-.5)*2, 2+Math.random()*3); }, 110);
+  const star = (r) => { x.beginPath(); for(let i = 0; i < 10; i++){ const a = i*Math.PI/5 - Math.PI/2, q = i%2 ? r*.45 : r; x.lineTo(Math.cos(a)*q, Math.sin(a)*q); } x.closePath(); };
+  const frame = t => {
+    x.clearRect(0, 0, W, H);
+    for(const p of P){
+      p.vy += .32; p.vx *= .985; p.vy = Math.min(p.vy, 5.5); p.x += p.vx; p.y += p.vy; p.r += p.vr; p.w += .12;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.lineJoin = 'round';
+      if(p.k === 'ring'){ x.scale(1, .45 + .35*Math.abs(Math.sin(p.w))); x.beginPath(); x.arc(0, 0, p.s, 0, 7); x.lineWidth = p.s*.7; x.strokeStyle = '#151F5A'; x.stroke(); x.lineWidth = p.s*.45; x.strokeStyle = p.c; x.stroke(); }
+      else if(p.k === 'star'){ star(p.s*.95); x.fillStyle = '#F7C52F'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#151F5A'; x.stroke(); }
+      else { x.scale(Math.sin(p.w), 1); x.fillStyle = p.c; x.fillRect(-p.s*.35, -p.s*.8, p.s*.7, p.s*1.6); }
+      x.restore();
+    }
+    for(let i = P.length - 1; i >= 0; i--) if(P[i].y > H + 40) P.splice(i, 1);
+    if((P.length || rain <= 14) && t - t0 < 6000 && $('win').classList.contains('on')) confetti.f = requestAnimationFrame(frame); else x.clearRect(0, 0, W, H);
+  };
+  confetti.f = requestAnimationFrame(frame);
 }
 function loseShow(why){
   const d = doneCount();

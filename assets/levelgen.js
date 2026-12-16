@@ -1,7 +1,7 @@
 /* Octo Rings level generator. Shared by the game (levels past the designed set)
    and by tools/gen-levels.js (the designed levels 1..1000).
    A level is an array of arms; an arm is an array of colour indexes, bottom first. */
-(function(root){
+function OctoGenInit(root){
 const CAP = 4, NCOL = 14;
 
 function rng(seed){ // mulberry32
@@ -42,7 +42,13 @@ function solve(arms, limit = 40000, r = null){
 }
 /* True only when the search ran out of moves without hitting the limit: the board
    can no longer be finished, even though some moves may still be possible. */
-function stuck(arms, limit = 25000){
+/* True only when an exhaustive search proves there is no way to win from here.
+   It tries every legal move except splitting a one-colour arm onto an empty arm: that
+   move can never help (the empty arm is worth more than a second one-colour pile).
+   If the search runs out of budget it answers false, so the game never calls a
+   board lost unless it is sure. */
+const exitMove = (a, s, t) => legal(a, s, t) && !(mono(a[s]) && !a[t].length);
+function stuck(arms, limit = 30000){
   const seen = new Set(); let nodes = 0, hit = false;
   const key = a => a.map(x => x.join('')).sort().join('|');
   const go = a => {
@@ -50,7 +56,7 @@ function stuck(arms, limit = 25000){
     if(++nodes > limit){ hit = true; return false; }
     const k = key(a); if(seen.has(k)) return false; seen.add(k);
     for(let s = 0; s < a.length; s++) for(let t = 0; t < a.length; t++)
-      if(useful(a, s, t)){ const b = a.map(x => x.slice()); b[t].push(b[s].pop()); if(go(b)) return true; if(hit) return false; }
+      if(exitMove(a, s, t)){ const b = a.map(x => x.slice()); b[t].push(b[s].pop()); if(go(b)) return true; if(hit) return false; }
     return false;
   };
   return !go(arms) && !hit;
@@ -122,6 +128,9 @@ function endless(L){
   return best;
 }
 
-root.OctoGen = {CAP, NCOL, rng, solve, stuck, score, spec, deal, candidates, enc, dec, endless, full, useful, legal, mono, top};
-})(typeof window !== 'undefined' ? window : globalThis);
+root.OctoGen = {CAP, NCOL, rng, solve, stuck, score, spec, deal, candidates, enc, dec, endless, full, useful, legal, mono, top,
+  // source of this whole module, so the game can run stuck() in a Web Worker
+  src: '(' + OctoGenInit.toString() + ')(self);'};
+}
+OctoGenInit(typeof window !== 'undefined' ? window : globalThis);
 if(typeof module !== 'undefined') module.exports = globalThis.OctoGen;
