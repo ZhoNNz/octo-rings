@@ -77,7 +77,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 .arm.done .star{transform:translateX(-50%) scale(1)}
 .arm.done{cursor:default}
 .fly{position:absolute;z-index:20;pointer-events:none}
-.toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);background:rgba(21,31,90,.85);color:#fff;padding:8px 16px;border-radius:99px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast{position:absolute;z-index:70;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);background:rgba(21,31,90,.85);color:#fff;padding:8px 16px;border-radius:99px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 
 /* overlays */
@@ -180,6 +180,71 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes winPop{0%{transform:scale(.4) translateY(30%);opacity:0}100%{transform:none;opacity:1}}
 @keyframes starIn{0%{transform:scale(0) rotate(-200deg)}100%{transform:none}}
+/* ---------- energy pill (same frame as the coin pill) ---------- */
+.pills{display:flex;flex-direction:column;gap:6px}
+.epill{position:relative;width:150px;height:49px;flex:none;cursor:pointer;transition:transform .12s}
+.epill:active{transform:scale(.94)}
+.epill>img{width:100%;height:100%}
+.epill .eb{position:absolute;left:37%;right:9.5%;top:27%;bottom:31%;border-radius:99px;background:#d3dfeb;box-shadow:inset 0 2px 2px rgba(21,31,90,.22);overflow:hidden;display:flex}
+.epill .eb i{flex:1;background:transparent;transition:background .35s;box-shadow:inset -1px 0 0 rgba(21,31,90,.18)}
+.epill .eb i:last-child{box-shadow:none}
+.epill .eb i.on{background:linear-gradient(#ffe45c,#FFD21B 55%,#F3B215)}
+.epill.low .eb i.on{background:linear-gradient(#ff8c9b,#E52B44)}
+.epill.inf .eb i{background:linear-gradient(#a9ecff,#39C1FD 55%,#1595EF)}
+.epill b{position:absolute;left:37%;right:9.5%;inset-block:0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:17px;font-weight:700;color:var(--navy);text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.epill b small{font-size:12.5px;font-weight:600}
+.epill.hit{animation:ehit .55s}
+@keyframes ehit{30%{transform:scale(1.14) rotate(-3deg)}60%{transform:scale(.96)}}
+.hud .side{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.hud .side .pill,.hud .side .epill{width:122px;height:40px}
+.hud .side .pill b{font-size:18px;inset:0 8px 0 40px}
+.hud .side .epill b{font-size:15px}.hud .side .epill b small{font-size:11px}
+.price{display:inline-flex;align-items:center;gap:3px;font-weight:700}
+.price img{width:1.1em;height:1.1em}
+.etxt{margin:6px 0 0;text-align:center;font-size:18px;font-weight:600;line-height:1.3}
+.etxt small{display:block;font-size:14px;font-weight:500;color:#4a5a8a;margin-top:6px}
+.ebig{display:flex;justify-content:center;margin-top:4px}
+.ebig .epill{width:230px;height:75px}.ebig .epill b{font-size:24px}.ebig .epill b small{font-size:16px}
+.panel .btn[disabled]{filter:grayscale(.9);opacity:.6}
+.panel .btn.sm{height:48px;font-size:20px}
+
+/* ---------- boosters ---------- */
+.boost{display:flex;justify-content:center;gap:22px;padding:4px 0 22px}
+.bst{position:relative;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#fff 0,#d6e8f6 60%,#b5cfe5 100%);border:4px solid var(--navy);box-shadow:inset 0 -6px 0 #9dbbd6,0 4px 0 rgba(0,0,0,.25);display:grid;place-items:center;transition:transform .12s}
+.bst:active{transform:scale(.9)}
+.bst>svg,.bst>img{width:64%;height:64%}
+.bst em{position:absolute;right:-10px;top:-9px;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;border:3px solid var(--navy);font-style:normal;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:2px}
+.bst em.buy{background:#FFC531;color:var(--navy);padding:0 5px 0 3px}
+.bst em img{width:15px;height:15px}
+.bst small{position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 0 var(--navy),0 -1px 0 var(--navy),1px 0 0 var(--navy),-1px 0 0 var(--navy)}
+.arm.hintFrom .base>img{filter:drop-shadow(0 0 7px #ffe94d) drop-shadow(0 0 3px #fff) brightness(1.1)}
+.arm.hintTo .base>img{filter:drop-shadow(0 0 7px #7dff6a) drop-shadow(0 0 3px #fff) brightness(1.1)}
+.harrow{position:absolute;left:50%;top:-24%;width:46%;z-index:7;transform:translateX(-50%);animation:harrow .6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes harrow{to{transform:translate(-50%,22%)}}
+
+/* ---------- progress map ---------- */
+#map{padding:0}
+#map .maptop{position:absolute;left:0;right:0;top:0;z-index:5;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 12px) 12px 18px;background:linear-gradient(rgba(10,40,70,.55),transparent)}
+.mapscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mapscroll::-webkit-scrollbar{display:none}
+.mapinner{position:relative;width:100%}
+.zone{position:absolute;left:0;right:0}
+.zone .zname{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;padding:6px 18px;border-radius:99px;background:rgba(21,31,90,.72);color:#fff;font-weight:600;font-size:16px;white-space:nowrap;border:2px solid rgba(255,255,255,.5)}
+.mappath{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:1}
+.node{position:absolute;z-index:2;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:700;color:#fff;border:4px solid var(--navy);background:radial-gradient(circle at 50% 30%,#9fd8ff,#3a8fd8);box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 4px 0 rgba(0,0,0,.25);text-shadow:0 2px 0 var(--navy)}
+.node.done{background:radial-gradient(circle at 50% 30%,#ffe98a,#F3B215);color:#fff}
+.node.lock{background:radial-gradient(circle at 50% 30%,#b8c8d8,#7b90a8);color:#e8eef5;text-shadow:none;border-color:#40507a}
+.node.cur{width:74px;height:74px;margin:-37px 0 0 -37px;font-size:26px;background:radial-gradient(circle at 50% 30%,#a6ff94,var(--green));animation:pulse 1.4s ease-in-out infinite;box-shadow:0 0 0 6px rgba(255,255,255,.7),inset 0 -7px 0 var(--dgreen),0 6px 0 rgba(0,0,0,.25)}
+.node.hard{border-color:#8a0f22}
+.node.hard::after{content:"ZOR";position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:2px solid var(--navy);text-shadow:none}
+.node .st{position:absolute;top:-14px;width:26px;height:26px}
+.node.pop{animation:npop .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes npop{0%{transform:scale(.4)}}
+.avatar{position:absolute;width:86px;margin:-118px 0 0 -43px;z-index:3;pointer-events:none;transition:left .9s cubic-bezier(.45,0,.3,1),top .9s cubic-bezier(.45,0,.3,1);filter:drop-shadow(0 5px 0 rgba(0,0,0,.2))}
+.avatar img{width:100%;animation:sway 3s ease-in-out infinite}
+.mapplay{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);z-index:6;width:min(70%,300px)}
+.mapplay:active{transform:translateX(-50%) scale(.95)}
+#mapHome{background:radial-gradient(circle at 50% 32%,#fff 0,#d6e8f6 60%,#b5cfe5 100%);width:52px;height:52px}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @keyframes sway{50%{transform:rotate(-2deg) translateY(-6px)}}
 @keyframes pulse{50%{transform:scale(1.04)}}
@@ -195,13 +260,14 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 </head>
 <body>
 <div id="app">
+<div class="toast" id="toast"></div>
 <div id="intro" role="presentation"><div class="bubbles"></div><div class="iarm"><div class="base"><img src="assets/arm.png" alt=""></div></div><img class="ilogo" src="assets/logo.png" alt="Octo Rings"><div class="itap">Dokun ve başla</div></div>
 
 <!-- ANA MENU -->
 <section class="screen on" id="menu" aria-label="Ana menü"><div class="bubbles"></div>
   <div class="sea"><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path fill="#2d9bd3" opacity=".55" d="M0 70q40-25 90-8t110 0 110-14 90 10v62H0z"/><path fill="#2187bf" opacity=".7" d="M0 95q30-22 60-4t60 2 70-8 80 6 70-4 60 4v29H0z"/><path fill="#7fdcfb" opacity=".35" d="M20 70q-6-30 6-50m-6 50q14-20 6-42M370 66q8-26-4-48m4 48q-12-18-2-38" stroke="#7fdcfb" stroke-width="6" fill="none"/></svg></div>
   <div class="row">
-    <div class="pill"><img src="assets/coin_pill.png" alt=""><b class="coins">0</b></div>
+    <div class="pills"><div class="pill"><img src="assets/coin_pill.png" alt=""><b class="coins">0</b></div><button class="epill" data-energy aria-label="Enerji"><img src="assets/energy_pill.png" alt=""><span class="eb"><i></i><i></i><i></i><i></i><i></i></span><b>5/5</b></button></div>
     <div class="icons">
       <button class="icon" data-open="settings" aria-label="Ayarlar"><img src="assets/btn_settings.png" alt=""></button>
       <button class="icon" id="mSnd" aria-label="Ses"><img src="assets/btn_sound.png" alt=""></button>
@@ -214,6 +280,16 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
   <button class="oyna" id="play" aria-label="Oyna"><img src="assets/btn_oyna.png" alt=""></button>
 </section>
 
+<!-- HARITA -->
+<section class="screen" id="map" aria-label="İlerleme haritası">
+  <div class="mapscroll" id="mapScroll"><div class="mapinner" id="mapInner"></div></div>
+  <div class="row maptop">
+    <button class="icon bst" id="mapHome" aria-label="Ana menü"><svg viewBox="0 0 40 40"><path d="M6 19 20 7l14 12M10 16v16h7v-8h6v8h7V16" fill="#FFC531" stroke="#151F5A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+    <div class="pills" style="align-items:flex-end"><div class="pill"><img src="assets/coin_pill.png" alt=""><b class="coins">0</b></div><button class="epill" data-energy aria-label="Enerji"><img src="assets/energy_pill.png" alt=""><span class="eb"><i></i><i></i><i></i><i></i><i></i></span><b>5/5</b></button></div>
+  </div>
+  <button class="btn mapplay" id="mapPlay">Oyna</button>
+</section>
+
 <!-- OYUN -->
 <section class="screen" id="game" aria-label="Oyun">
   <div class="sea"><svg viewBox="0 0 400 140" preserveAspectRatio="none"><path fill="#1d5f74" opacity=".6" d="M0 60q60-30 130-10t140-6 130 8v88H0z"/><path fill="#17465d" d="M0 100q50-18 110-4t120-2 100-6 70 4v48H0z"/><g fill="none" stroke="#1f6074" stroke-width="7" stroke-linecap="round"><path d="M14 100q-10-30 6-60t-2-40M30 100q8-26-6-44M384 98q10-34-6-62t4-30M368 100q-8-22 4-40"/></g></svg></div>
@@ -223,10 +299,14 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
       <div class="title" id="gLvl">Seviye 1</div>
       <div class="bar"><i id="barFill"></i><span id="barTxt">0/0</span><svg viewBox="0 0 52 50"><path d="M26 3l6.6 14.8 16 1.6-12 10.8 3.4 15.8L26 37.8 12 46l3.4-15.8-12-10.8 16-1.6z" fill="#F7C52F" stroke="#151F5A" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
     </div>
-    <div class="pill"><img src="assets/coin_pill.png" alt=""><b class="coins">0</b></div>
+    <div class="side"><div class="pill"><img src="assets/coin_pill.png" alt=""><b class="coins">0</b></div><button class="epill" data-energy aria-label="Enerji"><img src="assets/energy_pill.png" alt=""><span class="eb"><i></i><i></i><i></i><i></i><i></i></span><b>5/5</b></button></div>
   </div>
   <div id="board" role="grid" aria-label="Ahtapot kolları"></div>
-  <div class="toast" id="toast"></div>
+  <div class="boost">
+    <button class="bst" data-b="undo" aria-label="Geri al"><svg viewBox="0 0 40 40"><path d="M15 9 5 18l10 9v-6c8 0 13 2 17 9 0-10-5-17-17-17z" fill="#1595EF" stroke="#151F5A" stroke-width="3" stroke-linejoin="round"/></svg><em></em><small>Geri al</small></button>
+    <button class="bst" data-b="hint" aria-label="İpucu"><svg viewBox="0 0 40 40"><path d="M20 4a11 11 0 0 0-6 20c1 1 2 3 2 4h8c0-1 1-3 2-4A11 11 0 0 0 20 4z" fill="#FFDF1B" stroke="#151F5A" stroke-width="3" stroke-linejoin="round"/><path d="M16 32h8M17 36h6" stroke="#151F5A" stroke-width="3" stroke-linecap="round"/><path d="M15 13a6 6 0 0 1 5-4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg><em></em><small>İpucu</small></button>
+    <button class="bst" data-b="arm" aria-label="Ekstra kol"><svg viewBox="0 0 40 40"><path d="M16 34c-3-9 1-14 0-21-1-5 3-9 7-8s5 6 2 8c-2 1-4-1-3-2" fill="none" stroke="#151F5A" stroke-width="7" stroke-linecap="round"/><path d="M16 34c-3-9 1-14 0-21-1-5 3-9 7-8s5 6 2 8c-2 1-4-1-3-2" fill="none" stroke="#9760DC" stroke-width="3.5" stroke-linecap="round"/><circle cx="31" cy="29" r="7" fill="#4BD139" stroke="#151F5A" stroke-width="2.5"/><path d="M31 25.5v7M27.5 29h7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg><em></em><small>+Kol</small></button>
+  </div>
 </section>
 
 <!-- KAZANMA -->
@@ -250,6 +330,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
   <div class="btns">
     <button class="btn" id="retry">Tekrar dene</button>
     <button class="btn y" id="revive"><img src="assets/btn_play.png" alt="">Devam et</button>
+    <button class="btn grey sm" id="lUndo" style="height:50px;font-size:22px">Son hamleyi geri al</button>
   </div>
 </div>
 
@@ -269,6 +350,34 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
   </div>
 </div>
 
+<!-- ENERJI -->
+<div class="ov" id="energyOv" role="dialog" aria-label="Enerji">
+  <div class="panel">
+    <div class="ribbon blue" id="eTitle">Enerji</div>
+    <button class="x" data-close aria-label="Kapat">×</button>
+    <div class="ebig"><button class="epill" aria-label="Enerji"><img src="assets/energy_pill.png" alt=""><span class="eb"><i></i><i></i><i></i><i></i><i></i></span><b>5/5</b></button></div>
+    <p class="etxt" id="eTxt"></p>
+    <div class="btns">
+      <button class="btn y" id="eAd"><img src="assets/btn_play.png" alt="">Reklam izle +1</button>
+      <button class="btn sm" id="eFill">Doldur · <span class="price"><img src="assets/coin.png" alt="">250</span></button>
+      <button class="btn grey sm" id="eInf">30 dk sınırsız · <span class="price"><img src="assets/coin.png" alt="">600</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- GUCLENDIRICI SATIN AL -->
+<div class="ov" id="buyOv" role="dialog" aria-label="Güçlendirici">
+  <div class="panel">
+    <div class="ribbon" id="bTitle">İpucu</div>
+    <button class="x" data-close aria-label="Kapat">×</button>
+    <p class="etxt" id="bTxt"></p>
+    <div class="btns">
+      <button class="btn sm" id="bBuy"></button>
+      <button class="btn y" id="bAd"><img src="assets/btn_play.png" alt="">Reklam izle, ücretsiz</button>
+    </div>
+  </div>
+</div>
+
 <!-- AYARLAR -->
 <div class="ov" id="settings" role="dialog" aria-label="Ayarlar">
   <div class="panel">
@@ -282,7 +391,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
     <div class="set"><div class="lbl">Hamle ipuçları<small>Bilezik seçince gidebileceği kolları parlat</small></div><button class="sw" role="switch" data-sw="hints" aria-label="Hamle ipuçları"></button></div>
     <div class="set"><div class="lbl">Renk körü modu<small>Bileziklerin üstüne şekil çiz</small></div><button class="sw" role="switch" data-sw="cb" aria-label="Renk körü modu"></button></div>
     <div class="set"><div class="lbl">Animasyon hızı</div><div class="seg" id="speed"><button data-v="1.4">Yavaş</button><button data-v="1">Normal</button><button data-v=".6">Hızlı</button></div></div>
-    <div class="btns"><button class="btn grey" id="reset">İlerlemeyi sıfırla</button></div>
+    <div class="btns"><button class="btn grey" id="privacy" style="display:none">Reklam gizlilik seçenekleri</button><button class="btn grey" id="reset">İlerlemeyi sıfırla</button></div>
     <div class="ver">Octo Rings · v1.0</div>
     <div class="ask" id="askReset">Tüm seviyeler ve coinler silinsin mi?<button class="btn" id="resetNo">Vazgeç</button><button class="btn y" id="resetYes">Sıfırla</button></div>
   </div>
@@ -302,11 +411,11 @@ const $ = id => document.getElementById(id), $$ = s => document.querySelectorAll
 const KEY = 'octorings.v1';
 
 /* ---------- state ---------- */
-const DEF = {level:1, coins:0, set:{sfx:true, music:true, vib:true, hints:true, cb:false, speed:1, musicVol:.7, sfxVol:.9}};
+const DEF = {level:1, coins:0, energy:5, eAt:0, inf:0, inv:{undo:3, hint:2, arm:1}, set:{sfx:true, music:true, vib:true, hints:true, cb:false, speed:1, musicVol:.7, sfxVol:.9}};
 let save = load();
 let G = null;          // {arms, start, sets, revived, over}
 let sel = -1, busy = false;
-function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s) return {...DEF, ...s, set:{...DEF.set, ...s.set}}; }catch(e){} return structuredClone(DEF); }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s) return {...DEF, ...s, inv:{...DEF.inv, ...s.inv}, set:{...DEF.set, ...s.set}}; }catch(e){} return structuredClone(DEF); }
 function store(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
 
 /* ---------- audio ---------- */
@@ -395,7 +504,7 @@ function music(){
   const on = save.set.music && !musicHush, t = a.currentTime;
   musicGain.gain.setTargetAtTime(on ? .46 * vol('musicVol') : 0, t, on ? .5 : .25);
   if(!save.set.music) return;
-  const onMenu = $('menu').classList.contains('on');
+  const onMenu = $('menu').classList.contains('on') || $('map').classList.contains('on');
   const want = onMenu ? menuTrack : trackFor(save.level); if(want !== 'music') loadTrack(want);
   const key = BUF[want] ? want : onMenu ? null : (musicKey || (BUF.music ? 'music' : null));
   if(!key) return;
@@ -491,6 +600,10 @@ function render(){
     h += `<svg class="star" viewBox="0 0 52 50"><path d="M26 3l6.6 14.8 16 1.6-12 10.8 3.4 15.8L26 37.8 12 46l3.4-15.8-12-10.8 16-1.6z" fill="#F7C52F" stroke="#151F5A" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
     return h + '</div></div>';
   }).join('');
+  if(hintMv){ const [a, b] = hintMv, ea = board.querySelector(`.arm[data-i="${a}"]`), eb = board.querySelector(`.arm[data-i="${b}"]`);
+    if(ea && eb){ ea.classList.add('hintFrom'); eb.classList.add('hintTo');
+      eb.insertAdjacentHTML('beforeend', '<svg class="harrow" viewBox="0 0 40 40"><path d="M14 4h12v16h9L20 37 5 20h9z" fill="#4BD139" stroke="#151F5A" stroke-width="3" stroke-linejoin="round"/></svg>');
+      if(sel !== a) ea.insertAdjacentHTML('beforeend', '<svg class="harrow" viewBox="0 0 40 40" style="top:-8%"><path d="M14 37h12V21h9L20 4 5 21h9z" fill="#FFDF1B" stroke="#151F5A" stroke-width="3" stroke-linejoin="round"/></svg>'); } }
   layout(); hud();
 }
 function hud(){
@@ -499,6 +612,7 @@ function hud(){
     $('barTxt').textContent = d + '/' + G.sets;
     $('barFill').style.width = `calc(${d/G.sets*100}% - ${d/G.sets*6}px)`; }
   $$('.coins').forEach(e=>e.textContent = save.coins);
+  try{ boostUI(); energyUI(); }catch(e){}   // not defined yet during the first boot pass
   $('mLvl').textContent = 'Seviye ' + save.level;
 }
 function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>e.classList.remove('on'), 1400); }
@@ -536,7 +650,9 @@ function move(s, t){
     {transform:`translate(${dx}px,${dy2}px)`}
   ], {duration: 380*sp, easing:'ease-in-out', fill:'forwards'});
   anim.onfinish = () => {
-    G.arms[t].push(G.arms[s].pop()); sel = -1; busy = false;
+    (G.hist = G.hist || []).push(G.arms.map(a=>a.slice())); if(G.hist.length > 60) G.hist.shift();
+    G.arms[t].push(G.arms[s].pop()); sel = -1; busy = false; hintMv = null;
+    if(G.plan && G.plan.length && G.plan[0][0] === s && G.plan[0][1] === t){ G.plan.shift(); G.planAt = boardKey(G.arms); } else G.plan = null;
     sfx('drop'); buzz(12);
     render();
     if(full(G.arms[t])){ sfx('done'); buzz([30,40,60]); }
@@ -560,21 +676,22 @@ function check(){
 check.seq = 0;
 /* The dead-end search can take a few hundred ms on a phone, so it runs in a Web Worker
    and the board never freezes. A newer move cancels a search that is still running. */
-let stuckW = null, stuckBusy = false;
-function stuckAsync(arms, cb){
-  const sync = () => setTimeout(() => cb(OctoGen.stuck(arms)), 0);
+const genW = {};
+function genAsync(op, arms, cb){
+  const sync = () => setTimeout(() => cb(OctoGen[op](arms)), 0), w = genW[op] || (genW[op] = {});
   try{
-    if(stuckW && stuckBusy){ stuckW.terminate(); stuckW = null; }
-    if(!stuckW) stuckW = new Worker(URL.createObjectURL(new Blob([OctoGen.src + 'onmessage = e => postMessage(OctoGen.stuck(e.data));'], {type:'text/javascript'})));
-    stuckBusy = true;
-    stuckW.onmessage = e => { stuckBusy = false; cb(e.data); };
-    stuckW.onerror = e => { e.preventDefault(); stuckBusy = false; stuckW = null; sync(); };
-    stuckW.postMessage(arms);
-  }catch(e){ stuckW = null; stuckBusy = false; sync(); }
+    if(w.worker && w.busy){ w.worker.terminate(); w.worker = null; }
+    if(!w.worker) w.worker = new Worker(URL.createObjectURL(new Blob([OctoGen.src + `onmessage = e => postMessage(OctoGen.${op}(e.data));`], {type:'text/javascript'})));
+    w.busy = true;
+    w.worker.onmessage = e => { w.busy = false; cb(e.data); };
+    w.worker.onerror = e => { e.preventDefault(); w.busy = false; w.worker = null; sync(); };
+    w.worker.postMessage(arms);
+  }catch(e){ w.worker = null; w.busy = false; sync(); }
 }
+const stuckAsync = (arms, cb) => genAsync('stuck', arms, cb);
 
 /* ---------- screens ---------- */
-function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if(id==='game') requestAnimationFrame(layout); hud(); if(id==='menu'){ musicHush = false; if(musicKey && musicKey !== menuTrack && !MENU_TRACKS.includes(musicKey)) pickMenuTrack(); } if(AC) music(); }
+function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if(id==='game') requestAnimationFrame(layout); hud(); if(id==='menu' || id==='map'){ musicHush = false; if(musicKey && musicKey !== menuTrack && !MENU_TRACKS.includes(musicKey)) pickMenuTrack(); } if(AC) music(); }
 function ov(id, on){ $(id).classList.toggle('on', on); if(id==='pauseOv') hushMusic(on); }
 let reward = 50;
 function winShow(){
@@ -628,6 +745,7 @@ function loseShow(why){
   $('lStar').outerHTML = starSVG(d/G.sets).replace('<svg','<svg class="bigstar" id="lStar"');
   $('lCnt').textContent = d + '/' + G.sets;
   $('revive').disabled = G.revived;
+  $('lUndo').style.display = G.hist && G.hist.length ? '' : 'none';
   hushMusic(true); sfx('lose'); buzz([80,60,80]); ov('lose', true);
 }
 function startLevel(fresh){
@@ -641,14 +759,14 @@ function deal(){
   const last = G.arms.length*40 + 230 + 4*70 + 380;
   clearTimeout(deal.t); deal.t = setTimeout(()=>{ board.classList.remove('deal'); busy = false; }, last);
 }
-$('play').onclick = () => { sfx('start'); music(); startLevel(false); };
-$('next').onclick = () => { sfx('click'); ov('win', false); startLevel(true); };
-$('double').onclick = e => { const b = e.currentTarget; b.disabled = true; fakeAd(()=>{ save.coins += reward; store(); $('wGain').textContent = '+' + reward*2; sfx('coin'); hud(); }); };
-$('retry').onclick = () => { sfx('click'); ov('lose', false); G.arms = G.start.map(a=>a.slice()); G.over = false; G.revived = false; startLevel(false); };
-$('revive').onclick = () => fakeAd(()=>{ ov('lose', false); G.revived = true; G.over = false; G.arms.push([]); toast('Yeni boş kol eklendi!'); startLevel(false); });
+$('play').onclick = () => { ac(); sfx('click'); mapShow(); };
+$('next').onclick = () => { sfx('click'); ov('win', false); mapShow(save.level - 1); };
+$('double').onclick = e => { const b = e.currentTarget; b.disabled = true; rewardAd(ok => { if(!ok){ b.disabled = false; return; } save.coins += reward; store(); $('wGain').textContent = '+' + reward*2; sfx('coin'); hud(); }); };
+$('retry').onclick = () => { sfx('click'); const paid = spendEnergy(); if(!paid) return; ov('lose', false); G.arms = G.start.map(a=>a.slice()); G.arms.length = G.n; G.over = false; G.revived = false; G.hist = []; G.extra = false; G.paid = paid === 'paid'; startLevel(false); };
+$('revive').onclick = () => rewardAd(ok => { if(!ok) return; ov('lose', false); G.revived = true; G.over = false; G.arms.push([]); toast('Yeni boş kol eklendi!'); startLevel(false); });
 $('pause').onclick = () => { sfx('click'); syncSet(); ov('pauseOv', true); };
 $('resume').onclick = () => { sfx('click'); ov('pauseOv', false); };
-$('restart').onclick = () => { sfx('click'); ov('pauseOv', false); G.arms = G.start.map(a=>a.slice()); G.arms.length = G.n; G.revived = false; G.over = false; startLevel(false); };
+$('restart').onclick = () => { sfx('click'); const paid = spendEnergy(); if(!paid) return; ov('pauseOv', false); G.arms = G.start.map(a=>a.slice()); G.arms.length = G.n; G.revived = false; G.over = false; G.hist = []; G.extra = false; G.paid = paid === 'paid'; startLevel(false); };
 $('home').onclick = () => { sfx('click'); ov('pauseOv', false); show('menu'); };
 function fakeAd(done){
   const b = document.activeElement; if(b) b.disabled = true;
@@ -696,20 +814,214 @@ window.octoBack = () => {
   const o = [...$$('.ov.on')].pop();
   if(o){
     if(o.id==='win') $('next').click();
-    else { ov(o.id, false); if(o.id==='lose') show('menu'); }
+    else { ov(o.id, false); if(o.id==='lose') mapShow(); }
     return true;
   }
   if($('game').classList.contains('on')){ $('pause').click(); return true; }
+  if($('map').classList.contains('on')){ show('menu'); return true; }
   return false;
 };
 /* ---------- persistence across reloads ---------- */
 function snapshot(){ try{ localStorage.setItem(KEY+'.run', JSON.stringify(G)); }catch(e){} }
 function boot(d){
-  if(d && d.save) save = {...DEF, ...d.save, set:{...DEF.set, ...d.save.set}};
+  if(d && d.save) save = {...DEF, ...d.save, inv:{...DEF.inv, ...d.save.inv}, set:{...DEF.set, ...d.save.set}};
   try{ G = (d && d.G) || JSON.parse(localStorage.getItem(KEY+'.run')); }catch(e){ G = null; }
   if(G && (!G.arms || G.over)) G = null;
   syncSet(); hud();
 }
+/* =====================================================================
+   ENERGY: every try costs 1 (levels 1-10 are free). Refills 1 every 5 min,
+   up to 5. When it is full again the Android app posts a notification.
+   ===================================================================== */
+const E_MAX = 5, E_MS = 5*60*1000, FREE_LEVELS = 10;
+const PRICE = {undo:40, hint:80, arm:150, fill:250, inf:600};
+const BOOST = {undo:'Geri al', hint:'İpucu', arm:'Ekstra kol'};
+const NATIVE = window.OctoNative || null;
+const unlimited = () => save.inf > Date.now();
+function energyTick(){
+  const now = Date.now();
+  if(save.energy >= E_MAX){ if(save.eAt){ save.eAt = 0; store(); } return; }
+  if(!save.eAt){ save.eAt = now; store(); return; }
+  const n = Math.floor((now - save.eAt) / E_MS);
+  if(n > 0){ save.energy = Math.min(E_MAX, save.energy + n); save.eAt = save.energy >= E_MAX ? 0 : save.eAt + n*E_MS; store(); bumpEnergy(); }
+}
+const nextIn = () => save.energy >= E_MAX ? 0 : Math.max(0, save.eAt + E_MS - Date.now());
+const fullAt = () => save.energy >= E_MAX ? 0 : save.eAt + (E_MAX - save.energy) * E_MS;
+const mmss = ms => { const t = Math.ceil(ms/1000); return String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0'); };
+/* Returns 'free' or 'paid' when the try may start, false (and opens the energy panel) when empty. */
+function spendEnergy(){
+  energyTick();
+  if(save.level <= FREE_LEVELS || unlimited()) return 'free';
+  if(save.energy <= 0){ energyOpen(true); sfx('bad'); return false; }
+  if(save.energy >= E_MAX) save.eAt = Date.now();
+  save.energy--; store(); notifyPlan(); bumpEnergy(); energyUI();
+  if(NATIVE && !save.askedNotify){ save.askedNotify = true; store(); try{ NATIVE.askNotify(); }catch(e){} }
+  return 'paid';
+}
+function addEnergy(n){ save.energy = Math.min(E_MAX, save.energy + n); if(save.energy >= E_MAX) save.eAt = 0; store(); notifyPlan(); bumpEnergy(); energyUI(); }
+function bumpEnergy(){ $$('[data-energy]').forEach(e=>{ e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }); }
+function notifyPlan(){
+  if(!NATIVE) return;
+  try{ const at = fullAt(); at && !unlimited() ? NATIVE.scheduleEnergy(String(at), 'Enerjin doldu! ⚡', 'Ahtapot seni bekliyor, yeni seviyeler hazır.') : NATIVE.cancelEnergy(); }catch(e){}
+}
+function energyUI(){
+  const inf = unlimited(), e = save.energy, t = nextIn();
+  $$('.epill').forEach(p=>{
+    p.classList.toggle('inf', inf); p.classList.toggle('low', !inf && e <= 1);
+    p.querySelectorAll('.eb i').forEach((i,k)=>i.classList.toggle('on', inf || k < e));
+    p.querySelector('b').innerHTML = inf ? `∞ <small>${mmss(save.inf - Date.now())}</small>` : e >= E_MAX ? `${e}/${E_MAX}` : `${e}/${E_MAX} <small>${mmss(t)}</small>`;
+  });
+  if($('energyOv').classList.contains('on')) energyText();
+}
+function energyText(){
+  const inf = unlimited(), e = save.energy;
+  let h = inf ? `Sınırsız enerji açık<small>Bitmesine ${mmss(save.inf - Date.now())} kaldı</small>`
+    : e >= E_MAX ? `Enerjin dolu, iyi oyunlar!` : `Sonraki ⚡ ${mmss(nextIn())} sonra<small>Tamamı ${mmss(fullAt() - Date.now())} sonra dolar${NATIVE ? ', dolunca bildirim gelir' : ''}</small>`;
+  $('eTxt').innerHTML = h + `<small>Her deneme 1 ⚡ harcar, ilk ${FREE_LEVELS} seviye ücretsiz. 5 dakikada 1 ⚡ dolar.</small>`;
+  $('eAd').disabled = inf || e >= E_MAX;
+  $('eFill').disabled = inf || e >= E_MAX || save.coins < PRICE.fill;
+  $('eInf').disabled = inf || save.coins < PRICE.inf;
+}
+function energyOpen(empty){ $('eTitle').textContent = empty ? 'Enerjin bitti!' : 'Enerji'; energyText(); ov('energyOv', true); }
+document.addEventListener('click', e=>{ if(e.target.closest('[data-energy]')){ ac(); sfx('click'); energyOpen(false); } });
+$('eAd').onclick = () => rewardAd(ok => { if(!ok) return; addEnergy(1); sfx('coin'); toast('+1 ⚡'); });
+$('eFill').onclick = () => { if(save.coins < PRICE.fill) return; save.coins -= PRICE.fill; addEnergy(E_MAX); sfx('coin'); hud(); toast('Enerji doldu!'); };
+$('eInf').onclick = () => { if(save.coins < PRICE.inf) return; save.coins -= PRICE.inf; save.inf = Date.now() + 30*60*1000; addEnergy(E_MAX); sfx('coin'); hud(); toast('30 dakika sınırsız enerji!'); };
+setInterval(()=>{ energyTick(); energyUI(); }, 1000);
+
+/* =====================================================================
+   ADS: real rewarded ads in the Android app (AdMob through OctoNative),
+   a short simulated ad on the web build.
+   ===================================================================== */
+let adCb = null;
+function rewardAd(done){
+  if(NATIVE && NATIVE.showRewarded){ adCb = done; toast('Reklam açılıyor…'); try{ NATIVE.showRewarded(); }catch(e){ adCb = null; done(false); } return; }
+  toast('Ödül hazırlanıyor…'); setTimeout(()=>done(true), 900);
+}
+window.octoAdResult = ok => { const cb = adCb; adCb = null; if(!ok) toast('Reklam şu an hazır değil, biraz sonra dene'); if(cb) cb(!!ok); };
+
+/* =====================================================================
+   BOOSTERS: each has a few free uses, then it costs coins (or one ad).
+   ===================================================================== */
+let hintMv = null;
+const boardKey = a => a.map(x => x.join(',')).join('|');
+function boostUI(){
+  $$('.bst[data-b]').forEach(b=>{
+    const k = b.dataset.b, n = save.inv[k], em = b.querySelector('em');
+    em.className = n > 0 ? '' : 'buy';
+    em.innerHTML = n > 0 ? n : `<img src="assets/coin.png" alt="">${PRICE[k]}`;
+  });
+}
+function useBoost(k){
+  if(!G || G.over || busy) return;
+  if(k === 'undo' && !(G.hist && G.hist.length)) return toast('Geri alınacak hamle yok');
+  if(k === 'arm' && G.extra) return toast('Bu seviyede ekstra kol eklendi');
+  const apply = () => boostApply(k);
+  if(save.inv[k] > 0){ apply(); return; }
+  buyAsk(k);
+}
+function payBoost(k){ if(save.inv[k] > 0) save.inv[k]--; store(); boostUI(); }
+function boostApply(k){
+  if(k === 'undo'){
+    const prev = G.hist.pop(); while(prev.length < G.arms.length) prev.push([]);
+    G.arms = prev; G.over = false; sel = -1; hintMv = null; check.seq++;
+    payBoost(k); sfx('pick'); render(); snapshot(); return;
+  }
+  if(k === 'arm'){
+    G.arms.push([]); G.extra = true; sel = -1; hintMv = null; check.seq++;
+    payBoost(k); sfx('done'); render(); snapshot(); toast('Yeni boş kol eklendi!'); return;
+  }
+  if(k === 'hint'){
+    busy = true; toast('İpucu aranıyor…');
+    const seq = check.seq, snap = G;
+    const show = mv => { payBoost(k); hintMv = mv; sfx('click'); render(); };
+    if(G.plan && G.plan.length && G.planAt === boardKey(G.arms)){ busy = false; show(G.plan[0]); return; }
+    genAsync('hint', G.arms.map(a=>a.slice()), path => {
+      busy = false;
+      if(G !== snap || seq !== check.seq) return;
+      if(!path || !path.length){ toast('Şu an ipucu bulunamadı, hakkın gitmedi'); return; }
+      G.plan = path; G.planAt = boardKey(G.arms); show(path[0]);
+    });
+  }
+}
+function buyAsk(k){
+  const enough = save.coins >= PRICE[k];
+  $('bTitle').textContent = BOOST[k];
+  $('bTxt').innerHTML = (k==='undo' ? 'Son hamleni geri alır.' : k==='hint' ? 'Sıradaki doğru hamleyi gösterir.' : 'Bu seviyeye bir boş kol ekler.')
+    + `<small>${enough ? 'Ücretsiz hakkın bitti.' : 'Ücretsiz hakkın bitti, altının da yetmiyor.'}</small>`;
+  $('bBuy').innerHTML = `Satın al · <span class="price"><img src="assets/coin.png" alt="">${PRICE[k]}</span>`;
+  $('bBuy').disabled = !enough;
+  $('bBuy').onclick = () => { if(save.coins < PRICE[k]) return; save.coins -= PRICE[k]; save.inv[k]++; store(); hud(); sfx('coin'); ov('buyOv', false); boostApply(k); };
+  $('bAd').onclick = () => rewardAd(ok => { if(!ok) return; save.inv[k]++; store(); ov('buyOv', false); boostApply(k); });
+  ov('buyOv', true);
+}
+$$('.bst[data-b]').forEach(b => b.onclick = () => { ac(); useBoost(b.dataset.b); });
+$('lUndo').onclick = () => { if(!(G && G.hist && G.hist.length)) return; ov('lose', false); G.over = false; hushMusic(false); useBoost('undo'); };
+
+/* =====================================================================
+   PROGRESS MAP: a winding path of levels in themed sea zones (50 each).
+   Only the current level can be played; the octopus hops forward after a win.
+   ===================================================================== */
+const ZONES = [
+  ['Sığ Lagün', '#7fe0f7', '#4cc3ec'], ['Mercan Bahçesi', '#ffb3c7', '#f27aa0'], ['Yosun Ormanı', '#8ee0a6', '#3fb57a'],
+  ['Batık Gemi', '#c9b08a', '#8b6a45'], ['Kabarcık Vadisi', '#a5d8ff', '#5aa8ef'], ['İnci Mağarası', '#e2c7ff', '#a77be6'],
+  ['Derin Mavi', '#5f8ff0', '#2b4fb3'], ['Volkan Bacası', '#ffb38a', '#e0603a'], ['Buz Denizi', '#e2f6ff', '#9fd2ee'], ['Karanlık Derinlik', '#5a5f9e', '#262a5c']];
+const STEP = 96, AHEAD = 22, BEHIND = 30;
+const nodeX = L => 50 + Math.sin(L * .78) * 28;   // percent
+function isHard(L){ return L <= (window.OCTO_LEVELS||[]).length ? (window.OCTO_HARD||[]).includes(L) : OctoGen.spec(L).empties === 1; }
+function mapShow(from){
+  show('map');
+  const cur = save.level, lo = Math.max(1, cur - BEHIND), hi = cur + AHEAD, H = (hi - lo) * STEP + 420;
+  const y = L => (hi - L) * STEP + 170;
+  let h = '', pts = [];
+  // zone bands
+  for(let z = Math.floor((lo-1)/50); z <= Math.floor((hi-1)/50); z++){
+    const a = Math.max(lo, z*50 + 1), b = Math.min(hi, z*50 + 50), [name, c1, c2] = ZONES[z % ZONES.length];
+    const top = z*50 + 50 >= hi ? 0 : y(b) - STEP/2, bot = a === lo ? H : y(a) + STEP/2;
+    h += `<div class="zone" style="top:${top}px;height:${bot-top}px;background:linear-gradient(${c1},${c2})">${a === z*50+1 ? `<div class="zname">${z+1}. Bölge · ${name}</div>` : ''}</div>`;
+  }
+  for(let L = lo; L <= hi; L++){
+    pts.push([nodeX(L), y(L)]);
+    const cls = L < cur ? 'done' : L === cur ? 'cur' : 'lock';
+    h += `<button class="node ${cls}${isHard(L) ? ' hard' : ''}" data-l="${L}" style="left:${nodeX(L)}%;top:${y(L)}px">${L}${L < cur ? '<svg class="st" viewBox="0 0 52 50"><path d="M26 3l6.6 14.8 16 1.6-12 10.8 3.4 15.8L26 37.8 12 46l3.4-15.8-12-10.8 16-1.6z" fill="#F7C52F" stroke="#151F5A" stroke-width="4" stroke-linejoin="round"/></svg>' : ''}</button>`;
+  }
+  const W = $('map').clientWidth || 360;
+  const d = pts.map(([px, py], i) => (i ? 'L' : 'M') + (px/100*W).toFixed(1) + ' ' + py).join(' ');
+  h = `<svg class="mappath" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="rgba(21,31,90,.35)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 16" stroke-linecap="round"/></svg>` + h;
+  const start = from && from >= lo ? from : cur;
+  h += `<div class="avatar" id="avatar" style="left:${nodeX(start)}%;top:${y(start)}px"><img src="assets/octo_menu.png" alt=""></div>`;
+  const inner = $('mapInner'); inner.style.height = H + 'px'; inner.innerHTML = h;
+  $('mapPlay').textContent = (G && !G.over ? 'Devam et · ' : 'Oyna · ') + 'Seviye ' + cur;
+  hud();
+  const sc = $('mapScroll'); sc.scrollTop = y(start) - sc.clientHeight * .55;
+  if(from && from < cur){
+    const n = inner.querySelector(`.node[data-l="${cur}"]`); busy = true;
+    setTimeout(()=>{ $('avatar').style.left = nodeX(cur) + '%'; $('avatar').style.top = y(cur) + 'px'; sc.scrollTo({top: y(cur) - sc.clientHeight*.55, behavior:'smooth'}); sfx('pick'); }, 450);
+    setTimeout(()=>{ busy = false; if(n){ n.classList.add('pop'); } sfx('drop'); buzz(15); }, 1400);
+  }
+}
+$('mapInner').addEventListener('click', e=>{
+  const n = e.target.closest('.node'); if(!n) return; const L = +n.dataset.l;
+  if(L === save.level) return play();
+  sfx(L < save.level ? 'click' : 'bad');
+  toast(L < save.level ? 'Bu seviyeyi geçtin ⭐' : `Önce Seviye ${save.level}'i geç`);
+});
+$('mapPlay').onclick = () => play();
+$('mapHome').onclick = () => { sfx('click'); show('menu'); };
+addEventListener('resize', ()=>{ if($('map').classList.contains('on')) mapShow(); });
+function play(){
+  if(busy && $('map').classList.contains('on')) return;
+  ac();
+  if(G && !G.over){ sfx('start'); startLevel(false); return; }   // an unfinished try continues for free
+  G = null;
+  const paid = spendEnergy(); if(!paid) return;
+  sfx('start'); startLevel(true); G.paid = paid === 'paid'; G.hist = []; snapshot();
+}
+// EU players must be able to change their ad consent: the Android app tells us when.
+try{ if(NATIVE && NATIVE.privacyRequired()) $('privacy').style.display = ''; }catch(e){}
+$('privacy').onclick = () => { try{ NATIVE.privacyOptions(); }catch(e){} };
+setTimeout(()=>{ try{ if(NATIVE && NATIVE.privacyRequired()) $('privacy').style.display = ''; }catch(e){} }, 4000);
+energyTick(); notifyPlan();
 function bubbles(box, n){
   box.innerHTML = Array.from({length:n}, () => { const r = 8 + Math.random()*22;
     return `<i style="left:${Math.random()*96}%;width:${r}px;height:${r}px;--dx:${(Math.random()*40-20).toFixed(0)}px;animation-duration:${(6+Math.random()*7).toFixed(1)}s;animation-delay:-${(Math.random()*12).toFixed(1)}s"></i>`; }).join('');

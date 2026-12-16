@@ -61,6 +61,25 @@ function stuck(arms, limit = 30000){
   };
   return !go(arms) && !hit;
 }
+/* A whole winning line from this position (list of [from, to] moves), or null when none
+   is found within the budget. Same move set as stuck(), preferring moves onto a matching
+   ring. The game keeps the line, so following hints always makes progress. */
+function hint(arms, limit = 60000){
+  const seen = new Set(), path = []; let nodes = 0;
+  const key = a => a.map(x => x.join('')).sort().join('|');
+  const go = a => {
+    if(a.every(x => !x.length || full(x))) return true;
+    if(++nodes > limit) return false;
+    const k = key(a); if(seen.has(k)) return false; seen.add(k);
+    const mv = [];
+    for(let s = 0; s < a.length; s++) for(let t = 0; t < a.length; t++)
+      if(exitMove(a, s, t)) mv.push([s, t, (a[t].length ? 2 : 0) + (mono(a[t]) && a[t].length ? 1 : 0) - (mono(a[s]) ? 1 : 0)]);
+    mv.sort((x, y) => y[2] - x[2]);
+    for(const [s, t] of mv){ const b = a.map(x => x.slice()); b[t].push(b[s].pop()); if(go(b)){ path.push([s, t]); return true; } }
+    return false;
+  };
+  return go(arms) ? path.reverse() : null;
+}
 /* Difficulty: average search effort over several random move orders, plus how many
    of them fail inside the budget. Higher means more dead ends for a player. */
 function score(arms, r, runs = 6, limit = 30000){
@@ -128,7 +147,7 @@ function endless(L){
   return best;
 }
 
-root.OctoGen = {CAP, NCOL, rng, solve, stuck, score, spec, deal, candidates, enc, dec, endless, full, useful, legal, mono, top,
+root.OctoGen = {CAP, NCOL, rng, solve, stuck, hint, score, spec, deal, candidates, enc, dec, endless, full, useful, legal, mono, top,
   // source of this whole module, so the game can run stuck() in a Web Worker
   src: '(' + OctoGenInit.toString() + ')(self);'};
 }

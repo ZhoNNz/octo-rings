@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+// AdMob ids come from the environment (GitHub secrets ADMOB_APP_ID / ADMOB_REWARDED_ID).
+// Without them the build uses Google's official TEST ids, which show test ads only.
+def admobApp = System.getenv('ADMOB_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713'
+def admobRewarded = System.getenv('ADMOB_REWARDED_ID') ?: 'ca-app-pub-3940256099942544/5224354917'
+
+android {
+    namespace 'com.octorings.game'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.octorings.game'
+        minSdk 24
+        targetSdk 35
+        versionCode((System.getenv('VERSION_CODE') ?: '1').toInteger())
+        versionName(System.getenv('VERSION_NAME') ?: '1.0')
+        manifestPlaceholders = [admobAppId: admobApp]
+        buildConfigField 'String', 'REWARDED_ID', "\"${admobRewarded}\""
+    }
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE') ?: 'missing.jks')
+            storePassword System.getenv('KS_PASS')
+            keyAlias 'octo'
+            keyPassword System.getenv('KS_PASS')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // the web game (index.html + assets) is copied here by tools/build-apk.sh
+    sourceSets { main { assets.srcDirs = ['../../build/www'] } }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:23.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
+    implementation 'androidx.annotation:annotation:1.9.1'
+}

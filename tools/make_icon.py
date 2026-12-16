@@ -97,7 +97,7 @@ def write_all(master):
     save(flat, 'icon-192.png', 192)
     # Android legacy launcher icons
     for dens, px in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
-        save(flat, f'android/res/mipmap-{dens}/ic_launcher.png', px)
+        save(flat, f'android/app/src/main/res/mipmap-{dens}/ic_launcher.png', px)
 
 if __name__ == '__main__':
     args = sys.argv[1:]
