@@ -3,3 +3,5 @@ build/
 site/
 *.jks
 *.keystore
+dinle_menu/
+dinle.html

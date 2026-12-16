@@ -314,7 +314,8 @@ function sfx(n){
   (SFX[n]||SFX.click)();
 }
 function buzz(p){ if(save.set.vib && navigator.vibrate) try{ navigator.vibrate(p) }catch(e){} }
-/* Background music: four variations of the tropical loop, a new one every 10 levels.
+/* Main menu has its own calmer loop (assets/sfx/menu.js).
+   Background music: four variations of the tropical loop, a new one every 10 levels.
    The tempo rises with the level (+5% at 30, +10% at 90, up to +15%) and a bit more on hard levels.
    It stops on the win and lose screens and comes back with the next level. */
 const TRACKS = ['music','music2','music3','music4'];
@@ -336,10 +337,11 @@ function music(){
   const on = save.set.music && !musicHush, t = a.currentTime;
   musicGain.gain.setTargetAtTime(on ? .32 : 0, t, on ? .5 : .25);
   if(!save.set.music) return;
-  const want = trackFor(save.level); if(want !== 'music') loadTrack(want);
-  const key = BUF[want] ? want : (musicKey || (BUF.music ? 'music' : null));
+  const onMenu = $('menu').classList.contains('on');
+  const want = onMenu ? 'menu' : trackFor(save.level); if(want !== 'music') loadTrack(want);
+  const key = BUF[want] ? want : onMenu ? null : (musicKey || (BUF.music ? 'music' : null));
   if(!key) return;
-  const rate = tempoFor(save.level);
+  const rate = onMenu ? 1 : tempoFor(save.level);
   if(musicSrc && musicKey === key){ musicSrc.playbackRate.setTargetAtTime(rate, t, .8); return; }
   // switch tracks with a short crossfade
   if(musicSrc){ const old = musicSrc, og = old._g; og.gain.setTargetAtTime(0, t, .4); setTimeout(()=>{ try{ old.stop(); }catch(e){} }, 2000); }
@@ -348,6 +350,8 @@ function music(){
   musicSrc = s; musicKey = key;
 }
 function hushMusic(on){ musicHush = on; music(); }
+let firstTouch = true;
+document.addEventListener('pointerdown', () => { if(!firstTouch) return; firstTouch = false; ac(); music(); }, true);
 window.octoAudio = () => ({ctx: AC && AC.state, loaded: Object.keys(BUF), music: musicKey, rate: musicSrc && +musicSrc.playbackRate.value.toFixed(3), hush: musicHush});
 
 /* ---------- ring drawing ---------- */
@@ -495,7 +499,7 @@ function check(){
 check.seq = 0;
 
 /* ---------- screens ---------- */
-function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if(id==='game') requestAnimationFrame(layout); hud(); }
+function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if(id==='game') requestAnimationFrame(layout); hud(); if(id==='menu') musicHush = false; if(AC) music(); }
 function ov(id, on){ $(id).classList.toggle('on', on); if(id==='pauseOv') hushMusic(on); }
 let reward = 50;
 function winShow(){
