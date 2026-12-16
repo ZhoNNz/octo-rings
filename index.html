@@ -185,13 +185,14 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 .epill{position:relative;width:150px;height:49px;flex:none;cursor:pointer;transition:transform .12s}
 .epill:active{transform:scale(.94)}
 .epill>img{width:100%;height:100%}
-.epill .eb{position:absolute;left:37%;right:9.5%;top:27%;bottom:31%;border-radius:99px;background:#d3dfeb;box-shadow:inset 0 2px 2px rgba(21,31,90,.22);overflow:hidden;display:flex}
-.epill .eb i{flex:1;background:transparent;transition:background .35s;box-shadow:inset -1px 0 0 rgba(21,31,90,.18)}
+/* the pill image's inside is the empty track; the fill is clipped to that exact shape */
+.epill .eb{position:absolute;inset:0;display:flex;padding:0 2.9% 0 32.2%;-webkit-mask:url(assets/energy_mask.png) 0 0/100% 100% no-repeat;mask:url(assets/energy_mask.png) 0 0/100% 100% no-repeat}
+.epill .eb i{flex:1;background:transparent;transition:background .35s;box-shadow:inset -1.5px 0 0 rgba(21,31,90,.2)}
 .epill .eb i:last-child{box-shadow:none}
-.epill .eb i.on{background:linear-gradient(#ffe45c,#FFD21B 55%,#F3B215)}
-.epill.low .eb i.on{background:linear-gradient(#ff8c9b,#E52B44)}
-.epill.inf .eb i{background:linear-gradient(#a9ecff,#39C1FD 55%,#1595EF)}
-.epill b{position:absolute;left:37%;right:9.5%;inset-block:0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:17px;font-weight:700;color:var(--navy);text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.epill .eb i.on{background:linear-gradient(#fff0a0 0,#ffe14a 30%,#FFCF1B 60%,#F3A915 100%)}
+.epill.low .eb i.on{background:linear-gradient(#ffb0ba,#ff6b7f 35%,#E52B44)}
+.epill.inf .eb i{background:linear-gradient(#c9f5ff,#5fd3ff 35%,#1595EF)}
+.epill b{position:absolute;left:32%;right:3%;inset-block:0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:17px;font-weight:700;color:var(--navy);text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .epill b small{font-size:12.5px;font-weight:600}
 .epill.hit{animation:ehit .55s}
 @keyframes ehit{30%{transform:scale(1.14) rotate(-3deg)}60%{transform:scale(.96)}}
