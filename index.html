@@ -137,6 +137,35 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 .ask.on{display:flex}
 .ask .btn{width:70%}
 
+/* ---------- opening + entrance animations ---------- */
+#intro{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;
+  background:radial-gradient(120% 80% at 50% 30%,#8fe6fb 0%,#3fc3f2 45%,#1d7fb8 100%);transition:opacity .45s,transform .45s;cursor:pointer}
+#intro.out{opacity:0;transform:scale(1.08);pointer-events:none}
+#intro .ilogo{width:min(70%,340px);opacity:0;animation:logoIn .7s 1.45s cubic-bezier(.3,1.6,.5,1) forwards;filter:drop-shadow(0 6px 0 rgba(21,31,90,.18))}
+#intro .iarm{position:relative;width:min(30vw,130px);aspect-ratio:193/317;animation:armUp .6s .1s cubic-bezier(.25,1.4,.5,1) both}
+#intro .iarm .base{position:absolute;inset:0}
+#intro .iarm .base>img{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+#intro .ring{animation:ringFall .5s cubic-bezier(.5,0,.6,1.3) both;animation-delay:calc(.55s + var(--r)*.2s)}
+#intro .itap{color:#fff;font-weight:700;font-size:16px;opacity:0;text-shadow:0 2px 0 rgba(21,31,90,.5);animation:fadeUp .4s 2.1s forwards}
+@keyframes armUp{from{transform:translateY(60vh)}}
+@keyframes ringFall{0%{transform:translateY(-70vh);opacity:0}10%{opacity:1}80%{transform:translateY(6%)}100%{transform:none}}
+@keyframes logoIn{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes dropIn{from{transform:translateY(-120%);opacity:0}}
+@keyframes rise{from{transform:translateY(55%) scale(.85);opacity:0}}
+@keyframes bub{0%{transform:translate(0,0);opacity:0}10%{opacity:.85}50%{transform:translate(var(--dx),-55vh)}100%{transform:translate(0,-112vh);opacity:0}}
+.bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bubbles i{position:absolute;bottom:-40px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:radial-gradient(circle at 32% 30%,#fff 0 18%,rgba(255,255,255,.12) 22%);animation:bub linear infinite}
+#menu .bubbles{z-index:-1}
+#menu.enter .row{animation:dropIn .5s .35s cubic-bezier(.3,1.4,.5,1) both}
+#menu.enter .logo{animation:logoIn .7s .1s cubic-bezier(.3,1.6,.5,1) both,bob 3.2s .8s ease-in-out infinite}
+#menu.enter .mascot{animation:rise .9s .2s cubic-bezier(.2,1.25,.4,1) both}
+#menu.enter .lvl-tag{animation:fadeUp .45s .65s both}
+#menu.enter .oyna{animation:fadeUp .45s .75s both,pulse 1.8s 1.3s ease-in-out infinite}
+@keyframes armIn{from{transform:translateY(40%) scale(.6);opacity:0}}
+@keyframes ringIn{from{transform:translateY(-160%);opacity:0}60%{opacity:1}}
+#board.deal .arm{animation:armIn .45s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--k)*40ms)}
+#board.deal .ring{animation:ringIn .38s cubic-bezier(.5,0,.6,1.35) both;animation-delay:calc(var(--k)*40ms + 230ms + var(--r)*70ms)}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @keyframes sway{50%{transform:rotate(-2deg) translateY(-6px)}}
 @keyframes pulse{50%{transform:scale(1.04)}}
@@ -152,9 +181,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 </head>
 <body>
 <div id="app">
+<div id="intro" role="presentation"><div class="bubbles"></div><div class="iarm"><div class="base"><img src="assets/arm.png" alt=""></div></div><img class="ilogo" src="assets/logo.png" alt="Octo Rings"><div class="itap">Dokun ve başla</div></div>
 
 <!-- ANA MENU -->
-<section class="screen on" id="menu" aria-label="Ana menü">
+<section class="screen on" id="menu" aria-label="Ana menü"><div class="bubbles"></div>
   <div class="sea"><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path fill="#2d9bd3" opacity=".55" d="M0 70q40-25 90-8t110 0 110-14 90 10v62H0z"/><path fill="#2187bf" opacity=".7" d="M0 95q30-22 60-4t60 2 70-8 80 6 70-4 60 4v29H0z"/><path fill="#7fdcfb" opacity=".35" d="M20 70q-6-30 6-50m-6 50q14-20 6-42M370 66q8-26-4-48m4 48q-12-18-2-38" stroke="#7fdcfb" stroke-width="6" fill="none"/></svg></div>
   <div class="row">
     <div class="pill"><img src="assets/coin_pill.png" alt=""><b class="coins">0</b></div>
@@ -441,8 +471,8 @@ function render(){
   board.innerHTML = G.arms.map((a,k)=>{
     const lifted = k===sel, rings = lifted ? a.slice(0,-1) : a;
     const ok = sel>=0 && save.set.hints && legal(G.arms, sel, k);
-    let h = `<div class="arm${full(a)?' done':''}${lifted?' pick':''}${ok?' ok':''}" data-i="${k}" role="gridcell" aria-label="Kol ${k+1}, ${a.length} bilezik"><div class="base"><img src="assets/arm.png" alt="">`;
-    rings.forEach((c,i)=>{ h += `<div class="ring b" style="${slotStyle(i)}">${ringSVG(c,'b')}</div><div class="ring f" style="${slotStyle(i)}">${ringSVG(c,'f')}</div>`; });
+    let h = `<div class="arm${full(a)?' done':''}${lifted?' pick':''}${ok?' ok':''}" data-i="${k}" style="--k:${k}" role="gridcell" aria-label="Kol ${k+1}, ${a.length} bilezik"><div class="base"><img src="assets/arm.png" alt="">`;
+    rings.forEach((c,i)=>{ h += `<div class="ring b" style="${slotStyle(i)};--r:${i}">${ringSVG(c,'b')}</div><div class="ring f" style="${slotStyle(i)};--r:${i}">${ringSVG(c,'f')}</div>`; });
     if(lifted) h += `<div class="ring float" style="top:-17%">${ringSVG(top(a),'all')}</div>`;
     h += `<svg class="star" viewBox="0 0 52 50"><path d="M26 3l6.6 14.8 16 1.6-12 10.8 3.4 15.8L26 37.8 12 46l3.4-15.8-12-10.8 16-1.6z" fill="#F7C52F" stroke="#151F5A" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
     return h + '</div></div>';
@@ -536,7 +566,14 @@ function loseShow(why){
 }
 function startLevel(fresh){
   if(fresh || !G){ G = makeLevel(save.level); if(G.hard) setTimeout(()=>toast('Zor seviye! Tek boş kol var'), 350); }
-  sel = -1; busy = false; show('game'); render(); snapshot(); hushMusic(false);
+  sel = -1; show('game'); deal(); snapshot(); hushMusic(false);
+}
+function deal(){
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  board.classList.toggle('deal', !quiet); busy = !quiet; render();
+  if(quiet) return;
+  const last = G.arms.length*40 + 230 + 4*70 + 380;
+  clearTimeout(deal.t); deal.t = setTimeout(()=>{ board.classList.remove('deal'); busy = false; }, last);
 }
 $('play').onclick = () => { sfx('start'); music(); startLevel(false); };
 $('next').onclick = () => { sfx('click'); ov('win', false); startLevel(true); };
@@ -607,6 +644,22 @@ function boot(d){
   if(G && (!G.arms || G.over)) G = null;
   syncSet(); hud();
 }
+function bubbles(box, n){
+  box.innerHTML = Array.from({length:n}, () => { const r = 8 + Math.random()*22;
+    return `<i style="left:${Math.random()*96}%;width:${r}px;height:${r}px;--dx:${(Math.random()*40-20).toFixed(0)}px;animation-duration:${(6+Math.random()*7).toFixed(1)}s;animation-delay:-${(Math.random()*12).toFixed(1)}s"></i>`; }).join('');
+}
+function intro(){
+  const el = $('intro'), arm = el.querySelector('.base');
+  bubbles(el.querySelector('.bubbles'), 16); bubbles($('menu').querySelector('.bubbles'), 9);
+  if(intro.done || matchMedia('(prefers-reduced-motion: reduce)').matches){ el.remove(); return; }
+  intro.done = true;
+  [0,1,4,3].forEach((c,i)=>{ arm.insertAdjacentHTML('beforeend', `<div class="ring b" style="${slotStyle(i)};--r:${i}">${ringSVG(c,'b')}</div><div class="ring f" style="${slotStyle(i)};--r:${i}">${ringSVG(c,'f')}</div>`); });
+  [0,1,2,3].forEach(i => setTimeout(()=>{ if(el.isConnected) sfx('drop'); }, 1000 + i*200));
+  let gone = false;
+  const close = () => { if(gone) return; gone = true; el.classList.add('out'); const m = $('menu'); m.classList.add('enter'); setTimeout(()=>el.remove(), 500); setTimeout(()=>m.classList.remove('enter'), 2200); };
+  el.addEventListener('pointerdown', close); setTimeout(close, 3200);
+}
+intro();
 window.claude?.hot?.snapshot?.(()=>({save, G}));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null);
 }
