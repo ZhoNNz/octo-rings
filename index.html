@@ -233,11 +233,14 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 
 </div>
 <script src="assets/sfx/sfx.js"></script>
+<script src="assets/levelgen.js"></script>
+<script src="assets/levels.js"></script>
 <script>
 {
 const CAP = 4, A_W = 193, A_H = 317;
-const COLORS = ['#E52B44','#1595EF','#FE8E20','#FFDF1B','#4BD139','#FFFFFF','#39C1FD','#E2B5F8'];
-const SHAPES = ['●','▲','■','◆','★','✚','♥','✿'];
+const COLORS = ['#E52B44','#1595EF','#FE8E20','#FFDF1B','#4BD139','#FFFFFF','#39C1FD','#E2B5F8',
+  '#FF5FA8','#96582E','#4338CA','#33343F','#0FA89A','#9BE22D']; // 9-14: pembe, kahve, lacivert, antrasit, turkuaz, limon
+const SHAPES = ['●','▲','■','◆','★','✚','♥','✿','▼','♣','♠','☾','☀','✖'];
 const $ = id => document.getElementById(id), $$ = s => document.querySelectorAll(s);
 const KEY = 'octorings.v1';
 
@@ -281,9 +284,19 @@ function loadBufs(){
   const a = ac(); if(!a || bufLoading || !window.OCTO_SFX) return; bufLoading = true;
   for(const [k, b64] of Object.entries(window.OCTO_SFX)){
     const bin = atob(b64), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
-    const done = buf => { BUF[k] = buf; if(k==='music') music(); };
+    const done = buf => { BUF[k] = k==='music' ? trimLoop(a, buf) : buf; if(k==='music') music(); };
     try{ const p = a.decodeAudioData(u.buffer, done, ()=>{}); if(p && p.catch) p.catch(()=>{}); }catch(e){}
   }
+}
+// MP3 encoders pad the start and end with silence; cut it so the loop has no gap
+function trimLoop(a, b){
+  const d = b.getChannelData(0), th = .002; let s = 0, e = d.length - 1;
+  while(s < d.length/4 && Math.abs(d[s]) < th) s++;
+  while(e > d.length*3/4 && Math.abs(d[e]) < th) e--;
+  if(s === 0 && e === d.length - 1) return b;
+  const n = e - s + 1, out = a.createBuffer(b.numberOfChannels, n, b.sampleRate);
+  for(let c=0;c<b.numberOfChannels;c++) out.getChannelData(c).set(b.getChannelData(c).subarray(s, e + 1));
+  return out;
 }
 const VOL = {pick:.9, drop:.95, bad:.8, click:.7, start:.9, done:.9, win:.9, lose:.85, coin:.8};
 function playBuf(n, rate=1){
@@ -301,7 +314,7 @@ function buzz(p){ if(save.set.vib && navigator.vibrate) try{ navigator.vibrate(p
 let musicSrc = null;
 function music(){
   const a = ac(); if(!a) return; loadBufs();
-  musicGain.gain.setTargetAtTime(save.set.music ? .55 : 0, a.currentTime, .4);
+  musicGain.gain.setTargetAtTime(save.set.music ? .32 : 0, a.currentTime, .4);
   if(musicSrc || !save.set.music || !BUF.music) return;
   musicSrc = a.createBufferSource(); musicSrc.buffer = BUF.music; musicSrc.loop = true;
   musicSrc.connect(musicGain); musicSrc.start();
@@ -353,52 +366,14 @@ function useful(arms, s, t){
   return true;
 }
 const anyMove = arms => arms.some((_,s)=>arms.some((_,t)=>useful(arms,s,t)));
-function solveCost(arms){
-  const seen = new Set(); let nodes = 0;
-  const key = a => a.map(x=>x.join('')).sort().join('|');
-  const go = a => {
-    if(a.every(x=>!x.length || full(x))) return true;
-    if(++nodes > 40000) return false;
-    const k = key(a); if(seen.has(k)) return false; seen.add(k);
-    const mv = [];
-    a.forEach((_,s)=>a.forEach((_,t)=>{ if(useful(a,s,t)) mv.push([s,t, a[t].length?2:0]); }));
-    mv.sort((x,y)=>y[2]-x[2]);
-    for(const [s,t] of mv){ const b = a.map(x=>x.slice()); b[t].push(b[s].pop()); if(go(b)) return true; }
-    return false;
-  };
-  return go(arms) ? nodes : -1;
-}
-// Zorluk eğrisi: kol sayısı -> renk çeşidi -> karışıklık -> boş kol sayısı
-function levelSpec(lv){
-  const sets = Math.min(14, lv + 2);
-  const empties = 2, realSets = sets;
-  const nc = Math.min(COLORS.length, lv < 4 ? 2 + lv : lv < 8 ? sets : 8);
-  const swaps = lv >= 10 ? Infinity : 6 + lv * 6;        // ilk seviyeler kısmen sıralı gelir
-  const pick = lv >= 11 ? Math.min(12, 2 + ((lv - 11) >> 1)) : 1; // aday sayısı: en zorunu seç
-  return {sets: realSets, empties, nc, swaps, pick};
-}
-function deal(sp){
-  const {sets, empties, nc, swaps} = sp;
-  const arms = []; for(let i=0;i<sets;i++) arms.push(Array(CAP).fill(i % nc));
-  const flat = arms.flat();
-  if(swaps === Infinity){ for(let i=flat.length-1;i>0;i--){ const j = Math.random()*(i+1)|0; [flat[i],flat[j]] = [flat[j],flat[i]]; } }
-  else for(let k=0;k<swaps;k++){ const i = Math.random()*flat.length|0, j = Math.random()*flat.length|0; [flat[i],flat[j]] = [flat[j],flat[i]]; }
-  const out = []; for(let i=0;i<sets;i++) out.push(flat.slice(i*CAP,i*CAP+CAP));
-  for(let e=0;e<empties;e++) out.push([]);
-  for(let i=out.length-1;i>0;i--){ const j = Math.random()*(i+1)|0; [out[i],out[j]] = [out[j],out[i]]; }
-  return out;
-}
+// Seviyeler: 1-1000 assets/levels.js (önceden üretilmiş, hepsi çözülebilir, zorluk artan sırada);
+// sonrası assets/levelgen.js ile her seviye numarası için hep aynı düzeni veren sonsuz üretici.
 function makeLevel(lv){
-  const sp = levelSpec(lv); let best = null, bestCost = -1, found = 0;
-  for(let tries=0; tries<60 && found < sp.pick; tries++){
-    const arms = deal(sp);
-    if(arms.filter(full).length > sp.sets/3) continue;
-    const cost = solveCost(arms);
-    if(cost < 0){ if(!best) best = arms; continue; }
-    found++;
-    if(cost > bestCost){ best = arms; bestCost = cost; }
-  }
-  return {arms:best, start:best.map(a=>a.slice()), sets:sp.sets, revived:false, over:false, n:best.length};
+  const L = window.OCTO_LEVELS || [], hard = (window.OCTO_HARD || []).includes(lv);
+  const arms = lv <= L.length ? OctoGen.dec(L[lv-1]) : OctoGen.endless(lv);
+  const sets = arms.reduce((n,a)=>n+a.length,0) / CAP;
+  return {arms, start:arms.map(a=>a.slice()), sets, revived:false, over:false, n:arms.length,
+    hard: lv <= L.length ? hard : OctoGen.spec(lv).empties === 1};
 }
 const doneCount = () => G.arms.filter(full).length;
 
@@ -505,7 +480,7 @@ function loseShow(){
   sfx('lose'); buzz([80,60,80]); ov('lose', true);
 }
 function startLevel(fresh){
-  if(fresh || !G) G = makeLevel(save.level);
+  if(fresh || !G){ G = makeLevel(save.level); if(G.hard) setTimeout(()=>toast('Zor seviye! Tek boş kol var'), 350); }
   sel = -1; busy = false; show('game'); render(); snapshot();
 }
 $('play').onclick = () => { sfx('start'); music(); startLevel(false); };
