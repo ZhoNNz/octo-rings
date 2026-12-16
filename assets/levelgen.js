@@ -40,6 +40,21 @@ function solve(arms, limit = 40000, r = null){
   };
   return go(arms) ? nodes : -1;
 }
+/* True only when the search ran out of moves without hitting the limit: the board
+   can no longer be finished, even though some moves may still be possible. */
+function stuck(arms, limit = 25000){
+  const seen = new Set(); let nodes = 0, hit = false;
+  const key = a => a.map(x => x.join('')).sort().join('|');
+  const go = a => {
+    if(a.every(x => !x.length || full(x))) return true;
+    if(++nodes > limit){ hit = true; return false; }
+    const k = key(a); if(seen.has(k)) return false; seen.add(k);
+    for(let s = 0; s < a.length; s++) for(let t = 0; t < a.length; t++)
+      if(useful(a, s, t)){ const b = a.map(x => x.slice()); b[t].push(b[s].pop()); if(go(b)) return true; if(hit) return false; }
+    return false;
+  };
+  return !go(arms) && !hit;
+}
 /* Difficulty: average search effort over several random move orders, plus how many
    of them fail inside the budget. Higher means more dead ends for a player. */
 function score(arms, r, runs = 6, limit = 30000){
@@ -107,6 +122,6 @@ function endless(L){
   return best;
 }
 
-root.OctoGen = {CAP, NCOL, rng, solve, score, spec, deal, candidates, enc, dec, endless, full, useful, legal, mono, top};
+root.OctoGen = {CAP, NCOL, rng, solve, stuck, score, spec, deal, candidates, enc, dec, endless, full, useful, legal, mono, top};
 })(typeof window !== 'undefined' ? window : globalThis);
 if(typeof module !== 'undefined') module.exports = globalThis.OctoGen;

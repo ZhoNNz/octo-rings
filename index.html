@@ -139,6 +139,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 .shake{animation:shake .3s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-height:640px){.logo{width:52%;margin-top:0}.title{font-size:22px}}
+.why{font-size:clamp(15px,4.4vw,19px);font-weight:700;color:#C8283F;text-align:center;padding:0 8%;line-height:1.25}
 </style>
 </head>
 <body>
@@ -192,7 +193,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 <div class="ov full" id="lose" role="dialog" aria-label="Hamle kalmadı">
   <div class="sea"></div>
   <div class="card"><img src="assets/card_lose.png" alt="Hamle Kalmadı!">
-    <div class="in" style="justify-content:space-evenly"><h3 id="lLvl">Seviye 1</h3><svg class="bigstar" id="lStar"></svg><div class="cnt" id="lCnt">0/0</div></div>
+    <div class="in" style="justify-content:space-evenly"><h3 id="lLvl">Seviye 1</h3><svg class="bigstar" id="lStar"></svg><div class="cnt" id="lCnt">0/0</div><div class="why" id="lWhy"></div></div>
   </div>
   <div class="btns">
     <button class="btn" id="retry">Tekrar dene</button>
@@ -205,9 +206,11 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
   <div class="panel">
     <div class="ribbon blue">Duraklatıldı</div>
     <div class="set"><button class="icon" data-tog="sfx" aria-label="Ses efektleri"><img alt=""></button><div class="lbl">Ses efektleri</div></div>
+    <div class="set"><button class="icon" data-tog="music" aria-label="Müzik"><img alt=""></button><div class="lbl">Müzik</div></div>
     <div class="set"><button class="icon" data-tog="vib" aria-label="Titreşim"><img alt=""></button><div class="lbl">Titreşim</div></div>
     <div class="btns">
       <button class="btn" id="resume">Devam et</button>
+      <button class="btn grey" data-open="settings">Ayarlar</button>
       <button class="btn y" id="restart">Yeniden başla</button>
       <button class="btn grey" id="home">Ana menü</button>
     </div>
@@ -220,7 +223,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
     <div class="ribbon">Ayarlar</div>
     <button class="x" data-close aria-label="Kapat">×</button>
     <div class="set"><button class="icon" data-tog="sfx" aria-label="Ses efektleri"><img alt=""></button><div class="lbl">Ses efektleri<small>Bilezik, tamamlama ve kazanma sesleri</small></div></div>
-    <div class="set"><button class="icon" data-tog="music" aria-label="Müzik"><img alt=""></button><div class="lbl">Müzik<small>Sakin deniz altı melodisi</small></div></div>
+    <div class="set"><button class="icon" data-tog="music" aria-label="Müzik"><img alt=""></button><div class="lbl">Müzik<small>Tropik deniz altı şarkısı, seviyeyle hızlanır</small></div></div>
     <div class="set"><button class="icon" data-tog="vib" aria-label="Titreşim"><img alt=""></button><div class="lbl">Titreşim<small>Hamle ve tamamlamada titreşim</small></div></div>
     <div class="set"><div class="lbl">Hamle ipuçları<small>Bilezik seçince gidebileceği kolları parlat</small></div><button class="sw" role="switch" data-sw="hints" aria-label="Hamle ipuçları"></button></div>
     <div class="set"><div class="lbl">Renk körü modu<small>Bileziklerin üstüne şekil çiz</small></div><button class="sw" role="switch" data-sw="cb" aria-label="Renk körü modu"></button></div>
@@ -311,15 +314,41 @@ function sfx(n){
   (SFX[n]||SFX.click)();
 }
 function buzz(p){ if(save.set.vib && navigator.vibrate) try{ navigator.vibrate(p) }catch(e){} }
-let musicSrc = null;
+/* Background music: four variations of the tropical loop, a new one every 10 levels.
+   The tempo rises with the level (+5% at 30, +10% at 90, up to +15%) and a bit more on hard levels.
+   It stops on the win and lose screens and comes back with the next level. */
+const TRACKS = ['music','music2','music3','music4'];
+let musicSrc = null, musicKey = null, musicHush = false; const trackLoading = {};
+const trackFor = L => TRACKS[Math.floor((L-1)/10) % TRACKS.length];
+const tempoFor = L => (1 + .15*(1 - Math.exp(-(L-1)/80))) * (G && G.hard ? 1.03 : 1);
+function loadTrack(k){
+  const a = ac(); if(!a || BUF[k] || trackLoading[k]) return; trackLoading[k] = true;
+  const decode = b64 => { const bin = atob(b64), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+    try{ const p = a.decodeAudioData(u.buffer, buf => { BUF[k] = trimLoop(a, buf); music(); }, ()=>{}); if(p && p.catch) p.catch(()=>{}); }catch(e){} };
+  const have = () => (window.OCTO_MUSIC||{})[k];
+  if(have()) return decode(have());
+  const sc = document.createElement('script'); sc.src = 'assets/sfx/' + k + '.js';
+  sc.onload = () => have() && decode(have()); sc.onerror = () => { trackLoading[k] = false; };
+  document.head.appendChild(sc);
+}
 function music(){
   const a = ac(); if(!a) return; loadBufs();
-  musicGain.gain.setTargetAtTime(save.set.music ? .32 : 0, a.currentTime, .4);
-  if(musicSrc || !save.set.music || !BUF.music) return;
-  musicSrc = a.createBufferSource(); musicSrc.buffer = BUF.music; musicSrc.loop = true;
-  musicSrc.connect(musicGain); musicSrc.start();
+  const on = save.set.music && !musicHush, t = a.currentTime;
+  musicGain.gain.setTargetAtTime(on ? .32 : 0, t, on ? .5 : .25);
+  if(!save.set.music) return;
+  const want = trackFor(save.level); if(want !== 'music') loadTrack(want);
+  const key = BUF[want] ? want : (musicKey || (BUF.music ? 'music' : null));
+  if(!key) return;
+  const rate = tempoFor(save.level);
+  if(musicSrc && musicKey === key){ musicSrc.playbackRate.setTargetAtTime(rate, t, .8); return; }
+  // switch tracks with a short crossfade
+  if(musicSrc){ const old = musicSrc, og = old._g; og.gain.setTargetAtTime(0, t, .4); setTimeout(()=>{ try{ old.stop(); }catch(e){} }, 2000); }
+  const s = a.createBufferSource(), g = a.createGain(); s.buffer = BUF[key]; s.loop = true; s.playbackRate.value = rate;
+  g.gain.value = 0; g.gain.setTargetAtTime(1, t, .4); s.connect(g); g.connect(musicGain); s._g = g; s.start();
+  musicSrc = s; musicKey = key;
 }
-window.octoAudio = () => ({ctx: AC && AC.state, loaded: Object.keys(BUF), music: !!musicSrc});
+function hushMusic(on){ musicHush = on; music(); }
+window.octoAudio = () => ({ctx: AC && AC.state, loaded: Object.keys(BUF), music: musicKey, rate: musicSrc && +musicSrc.playbackRate.value.toFixed(3), hush: musicHush});
 
 /* ---------- ring drawing ---------- */
 function mixW(hex, k){ const n = parseInt(hex.slice(1),16), m = c=>Math.round(c+(255-c)*k);
@@ -455,8 +484,15 @@ function move(s, t){
 }
 function check(){
   if(G.arms.every(a=>!a.length || full(a))){ G.over = true; setTimeout(winShow, 550*save.set.speed); return; }
-  if(!anyMove(G.arms)){ G.over = true; setTimeout(loseShow, 450); }
+  if(!anyMove(G.arms)){ G.over = true; setTimeout(()=>loseShow('Kaybettin! Hiç hamle kalmadı'), 450); return; }
+  // moves may still exist but lead nowhere: check after the move has settled
+  const snap = G, seq = ++check.seq;
+  setTimeout(()=>{
+    if(G !== snap || G.over || busy || seq !== check.seq) return;
+    if(OctoGen.stuck(G.arms.map(a=>a.slice()))){ G.over = true; sel = -1; render(); loseShow('Kaybettin! Sıkıştın, bu dizilişten çıkış yok'); }
+  }, 120);
 }
+check.seq = 0;
 
 /* ---------- screens ---------- */
 function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if(id==='game') requestAnimationFrame(layout); hud(); }
@@ -469,19 +505,20 @@ function winShow(){
   $('wCnt').textContent = G.sets + '/' + G.sets; $('wGain').textContent = '+' + reward;
   $('double').disabled = false;
   save.coins += reward; save.level++; G = null; store(); snapshot();
-  sfx('win'); buzz([40,60,40,60,120]); ov('win', true); hud();
+  hushMusic(true); sfx('win'); buzz([40,60,40,60,120]); ov('win', true); hud();
 }
-function loseShow(){
+function loseShow(why){
   const d = doneCount();
+  $('lWhy').textContent = why || '';
   $('lLvl').textContent = 'Seviye ' + save.level;
   $('lStar').outerHTML = starSVG(d/G.sets).replace('<svg','<svg class="bigstar" id="lStar"');
   $('lCnt').textContent = d + '/' + G.sets;
   $('revive').disabled = G.revived;
-  sfx('lose'); buzz([80,60,80]); ov('lose', true);
+  hushMusic(true); sfx('lose'); buzz([80,60,80]); ov('lose', true);
 }
 function startLevel(fresh){
   if(fresh || !G){ G = makeLevel(save.level); if(G.hard) setTimeout(()=>toast('Zor seviye! Tek boş kol var'), 350); }
-  sel = -1; busy = false; show('game'); render(); snapshot();
+  sel = -1; busy = false; show('game'); render(); snapshot(); hushMusic(false);
 }
 $('play').onclick = () => { sfx('start'); music(); startLevel(false); };
 $('next').onclick = () => { sfx('click'); ov('win', false); startLevel(true); };
