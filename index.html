@@ -119,6 +119,14 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--navy);transition:transform .2s}
 .sw[aria-checked=true]{background:var(--green)}
 .sw[aria-checked=true]::after{transform:translateX(28px)}
+/* settings and pause panels scroll on short screens instead of losing their title off the top */
+#settings,#pauseOv{overflow-y:auto;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 44px)}
+#settings .panel,#pauseOv .panel{margin:auto 0;flex:none}
+.vrow{flex-wrap:nowrap}
+.vrow .lbl{flex:0 0 auto;min-width:88px}
+@media (max-height:720px){.set{padding:6px 4px}.set .lbl{font-size:17px}.set .lbl small{font-size:12px}.set .icon{width:42px;height:42px}.panel{padding-top:44px}}
+.vol{flex:1 1 60px;min-width:60px;height:28px;accent-color:var(--purple);cursor:pointer}
+.volv{width:44px;flex:none;text-align:right;font-size:16px;font-weight:700}
 .seg{display:flex;border:3px solid var(--navy);border-radius:99px;overflow:hidden;flex:none}
 .seg button{padding:6px 10px;font-size:15px;font-weight:600;background:#fff}
 .seg button[aria-pressed=true]{background:var(--purple);color:#fff}
@@ -224,6 +232,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
     <button class="x" data-close aria-label="Kapat">×</button>
     <div class="set"><button class="icon" data-tog="sfx" aria-label="Ses efektleri"><img alt=""></button><div class="lbl">Ses efektleri<small>Bilezik, tamamlama ve kazanma sesleri</small></div></div>
     <div class="set"><button class="icon" data-tog="music" aria-label="Müzik"><img alt=""></button><div class="lbl">Müzik<small>Tropik deniz altı şarkısı, seviyeyle hızlanır</small></div></div>
+    <div class="set vrow"><div class="lbl">Müzik sesi</div><input type="range" class="vol" data-vol="musicVol" min="0" max="100" aria-label="Müzik sesi"><output class="volv" data-volv="musicVol"></output></div>
+    <div class="set vrow"><div class="lbl">Efekt sesi</div><input type="range" class="vol" data-vol="sfxVol" min="0" max="100" aria-label="Efekt sesi"><output class="volv" data-volv="sfxVol"></output></div>
     <div class="set"><button class="icon" data-tog="vib" aria-label="Titreşim"><img alt=""></button><div class="lbl">Titreşim<small>Hamle ve tamamlamada titreşim</small></div></div>
     <div class="set"><div class="lbl">Hamle ipuçları<small>Bilezik seçince gidebileceği kolları parlat</small></div><button class="sw" role="switch" data-sw="hints" aria-label="Hamle ipuçları"></button></div>
     <div class="set"><div class="lbl">Renk körü modu<small>Bileziklerin üstüne şekil çiz</small></div><button class="sw" role="switch" data-sw="cb" aria-label="Renk körü modu"></button></div>
@@ -248,7 +258,7 @@ const $ = id => document.getElementById(id), $$ = s => document.querySelectorAll
 const KEY = 'octorings.v1';
 
 /* ---------- state ---------- */
-const DEF = {level:1, coins:0, set:{sfx:true, music:true, vib:true, hints:true, cb:false, speed:1}};
+const DEF = {level:1, coins:0, set:{sfx:true, music:true, vib:true, hints:true, cb:false, speed:1, musicVol:.7, sfxVol:.9}};
 let save = load();
 let G = null;          // {arms, start, sets, revived, over}
 let sel = -1, busy = false;
@@ -305,21 +315,25 @@ const VOL = {pick:.9, drop:.95, bad:.8, click:.7, start:.9, done:.9, win:.9, los
 function playBuf(n, rate=1){
   const a = ac(), b = BUF[n]; if(!a || !b) return false;
   const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = rate;
-  g.gain.value = VOL[n] ?? 1; s.connect(g); g.connect(master); s.start(); return true;
+  g.gain.value = (VOL[n] ?? 1) * vol('sfxVol'); s.connect(g); g.connect(master); s.start(); return true;
 }
+const vol = k => { const v = save.set[k]; return v == null ? DEF.set[k] : v; };
 function sfx(n){
-  if(!save.set.sfx) return; loadBufs();
+  if(!save.set.sfx || vol('sfxVol') <= 0) return; loadBufs();
   if(n==='coin'){ if(playBuf('done', 1.12)) return; }
   else if(playBuf(n, n==='pick'||n==='drop' ? .96 + Math.random()*.08 : 1)) return;
   (SFX[n]||SFX.click)();
 }
 function buzz(p){ if(save.set.vib && navigator.vibrate) try{ navigator.vibrate(p) }catch(e){} }
-/* Main menu has its own calmer loop (assets/sfx/menu.js).
+/* Main menu has its own calmer loops (assets/sfx/menu2-4.js): a random one each time the menu opens.
    Background music: four variations of the tropical loop, a new one every 10 levels.
    The tempo rises with the level (+5% at 30, +10% at 90, up to +15%) and a bit more on hard levels.
    It stops on the win and lose screens and comes back with the next level. */
 const TRACKS = ['music','music2','music3','music4'];
 let musicSrc = null, musicKey = null, musicHush = false; const trackLoading = {};
+const MENU_TRACKS = ['menu2','menu3','menu4'];
+let menuTrack = MENU_TRACKS[Math.random()*MENU_TRACKS.length|0];
+function pickMenuTrack(){ const o = MENU_TRACKS.filter(k => k !== menuTrack); menuTrack = o[Math.random()*o.length|0]; }
 const trackFor = L => TRACKS[Math.floor((L-1)/10) % TRACKS.length];
 const tempoFor = L => (1 + .15*(1 - Math.exp(-(L-1)/80))) * (G && G.hard ? 1.03 : 1);
 function loadTrack(k){
@@ -335,10 +349,10 @@ function loadTrack(k){
 function music(){
   const a = ac(); if(!a) return; loadBufs();
   const on = save.set.music && !musicHush, t = a.currentTime;
-  musicGain.gain.setTargetAtTime(on ? .32 : 0, t, on ? .5 : .25);
+  musicGain.gain.setTargetAtTime(on ? .46 * vol('musicVol') : 0, t, on ? .5 : .25);
   if(!save.set.music) return;
   const onMenu = $('menu').classList.contains('on');
-  const want = onMenu ? 'menu' : trackFor(save.level); if(want !== 'music') loadTrack(want);
+  const want = onMenu ? menuTrack : trackFor(save.level); if(want !== 'music') loadTrack(want);
   const key = BUF[want] ? want : onMenu ? null : (musicKey || (BUF.music ? 'music' : null));
   if(!key) return;
   const rate = onMenu ? 1 : tempoFor(save.level);
@@ -499,7 +513,7 @@ function check(){
 check.seq = 0;
 
 /* ---------- screens ---------- */
-function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if(id==='game') requestAnimationFrame(layout); hud(); if(id==='menu') musicHush = false; if(AC) music(); }
+function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if(id==='game') requestAnimationFrame(layout); hud(); if(id==='menu'){ musicHush = false; if(musicKey && musicKey !== menuTrack && !MENU_TRACKS.includes(musicKey)) pickMenuTrack(); } if(AC) music(); }
 function ov(id, on){ $(id).classList.toggle('on', on); if(id==='pauseOv') hushMusic(on); }
 let reward = 50;
 function winShow(){
@@ -545,10 +559,19 @@ function syncSet(){
   $$('[data-tog]').forEach(b=>{ const k = b.dataset.tog; b.firstElementChild.src = `assets/${ICON[k][s[k]?0:1]}.png`; b.setAttribute('aria-pressed', s[k]); });
   $$('[data-sw]').forEach(b=>b.setAttribute('aria-checked', !!s[b.dataset.sw]));
   $$('#speed button').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.v === s.speed));
+  $$('[data-vol]').forEach(r=>{ r.value = Math.round(vol(r.dataset.vol)*100); });
+  $$('[data-volv]').forEach(o=>{ o.textContent = '%' + Math.round(vol(o.dataset.volv)*100); });
   $('mSnd').firstElementChild.src = `assets/${s.sfx||s.music?'btn_sound':'btn_mute'}.png`;
   $('mVib').firstElementChild.src = `assets/${s.vib?'btn_vib_on':'btn_vib_off'}.png`;
 }
 function setOpt(k, v){ save.set[k] = v; store(); syncSet(); if(k==='music') music(); if(k==='cb' && G && $('game').classList.contains('on')) render(); }
+let volTick = 0;
+document.addEventListener('input', e=>{
+  const r = e.target.closest('[data-vol]'); if(!r) return;
+  save.set[r.dataset.vol] = +r.value / 100; store(); syncSet(); ac(); music();
+  // short preview so the player hears the new effect level
+  if(r.dataset.vol === 'sfxVol' && Date.now() - volTick > 180){ volTick = Date.now(); sfx('drop'); }
+});
 document.addEventListener('click', e=>{
   const t = e.target.closest('[data-tog]'); if(t){ ac(); setOpt(t.dataset.tog, !save.set[t.dataset.tog]); sfx('click'); if(t.dataset.tog==='vib') buzz(30); }
   const w = e.target.closest('[data-sw]'); if(w){ setOpt(w.dataset.sw, !save.set[w.dataset.sw]); sfx('click'); }
