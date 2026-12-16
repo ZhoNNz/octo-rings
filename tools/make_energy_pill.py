@@ -27,6 +27,20 @@ for y in range(62 * K, 73 * K):
     fd.line([(0, y), (img.width, y)], fill=c)
 img.paste(fill, (0, 0), inner)
 
+body = img.copy()
+
+# coin pill: same clean body + the original gold coin (kept in assets/coin_badge.png)
+cb = os.path.join(ROOT, 'assets', 'coin_badge.png')
+if not os.path.exists(cb):
+    old = Image.open(os.path.join(ROOT, 'assets', 'coin_pill.png')).convert('RGBA')
+    m0 = Image.new('L', old.size, 0)
+    ImageDraw.Draw(m0).ellipse([43 - 44, 44 - 44, 43 + 44, 44 + 44], fill=255)
+    coin = Image.new('RGBA', old.size, (0, 0, 0, 0)); coin.paste(old, (0, 0), m0)
+    coin.save(cb, optimize=True)
+cp = body.resize((W, H), Image.LANCZOS)
+cp = Image.alpha_composite(cp, Image.open(cb).convert('RGBA'))
+cp.save(os.path.join(ROOT, 'assets', 'coin_pill.png'), optimize=True)
+
 # badge
 cx, cy, r = 43 * K, 44 * K, 42 * K
 d.ellipse([cx - r, cy - r + 3 * K, cx + r, cy + r + 3 * K], fill=(21, 31, 90, 150))   # shadow
@@ -51,4 +65,4 @@ d.ellipse([cx - 26 * K, cy - 27 * K, cx - 14 * K, cy - 17 * K], fill=(255, 255, 
 
 out = img.resize((W, H), Image.LANCZOS)
 out.save(os.path.join(ROOT, 'assets', 'energy_pill.png'), optimize=True)
-print('assets/energy_pill.png', out.size)
+print('assets/energy_pill.png + coin_pill.png', out.size)
