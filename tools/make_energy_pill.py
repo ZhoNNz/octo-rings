@@ -16,10 +16,16 @@ S = lambda *v: [x * K for x in v]
 # pill body: soft navy drop shadow, navy outline, white inside
 d.rounded_rectangle(S(58, 15, 270, 81), radius=33 * K, fill=(21, 31, 90, 150))
 d.rounded_rectangle(S(58, 10, 270, 77), radius=33 * K, fill=NAVY)
-d.rounded_rectangle(S(63, 15, 265, 72), radius=28 * K, fill=(255, 255, 255, 255))
-# light inner shading along the bottom of the white part, like the coin pill
-d.rounded_rectangle(S(63, 62, 265, 72), radius=10 * K, fill=(222, 232, 242, 255))
-d.rounded_rectangle(S(63, 15, 265, 66), radius=26 * K, fill=(255, 255, 255, 255))
+# white inside with light shading at the bottom, both clipped to the inside's own shape
+inner = Image.new('L', img.size, 0)
+ImageDraw.Draw(inner).rounded_rectangle(S(63, 15, 265, 72), radius=28 * K, fill=255)
+fill = Image.new('RGBA', img.size, (255, 255, 255, 255))
+fd = ImageDraw.Draw(fill)
+for y in range(62 * K, 73 * K):
+    t = (y - 62 * K) / (10 * K)
+    c = tuple(int(255 + (v - 255) * t) for v in (222, 232, 242)) + (255,)
+    fd.line([(0, y), (img.width, y)], fill=c)
+img.paste(fill, (0, 0), inner)
 
 # badge
 cx, cy, r = 43 * K, 44 * K, 42 * K
