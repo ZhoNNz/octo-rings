@@ -232,6 +232,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:999
 </div>
 
 </div>
+<script src="assets/sfx/sfx.js"></script>
 <script>
 {
 const CAP = 4, A_W = 193, A_H = 317;
@@ -274,17 +275,38 @@ const SFX = {
   lose(){ [440,392,349,262].forEach((f,i)=>tone(f,i*.18,.4,'sine',.2)) },
   coin(){ tone(988,0,.08,'square',.08); tone(1318,.08,.2,'square',.08) }
 };
-function sfx(n){ if(save.set.sfx) SFX[n](); }
-function buzz(p){ if(save.set.vib && navigator.vibrate) try{ navigator.vibrate(p) }catch(e){} }
-const MEL = [523,659,784,659,587,698,880,698,523,659,784,1046,988,784,659,587];
-function music(){
-  const a = ac(); if(!a) return;
-  musicGain.gain.setTargetAtTime(save.set.music ? .22 : 0, a.currentTime, .3);
-  if(musicTimer || !save.set.music) return;
-  let i = 0;
-  musicTimer = setInterval(()=>{ if(!save.set.music) return; const f = MEL[i++ % MEL.length];
-    tone(f,0,.5,'sine',.12,0,musicGain); if(i%4===1) tone(f/4,0,1.2,'triangle',.1,0,musicGain); }, 380);
+/* recorded sounds (ElevenLabs, assets/sfx/sfx.js) replace the synth ones once decoded */
+const BUF = {}; let bufLoading = false;
+function loadBufs(){
+  const a = ac(); if(!a || bufLoading || !window.OCTO_SFX) return; bufLoading = true;
+  for(const [k, b64] of Object.entries(window.OCTO_SFX)){
+    const bin = atob(b64), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+    const done = buf => { BUF[k] = buf; if(k==='music') music(); };
+    try{ const p = a.decodeAudioData(u.buffer, done, ()=>{}); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+  }
 }
+const VOL = {pick:.9, drop:.95, bad:.8, click:.7, start:.9, done:.9, win:.9, lose:.85, coin:.8};
+function playBuf(n, rate=1){
+  const a = ac(), b = BUF[n]; if(!a || !b) return false;
+  const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = rate;
+  g.gain.value = VOL[n] ?? 1; s.connect(g); g.connect(master); s.start(); return true;
+}
+function sfx(n){
+  if(!save.set.sfx) return; loadBufs();
+  if(n==='coin'){ if(playBuf('done', 1.12)) return; }
+  else if(playBuf(n, n==='pick'||n==='drop' ? .96 + Math.random()*.08 : 1)) return;
+  (SFX[n]||SFX.click)();
+}
+function buzz(p){ if(save.set.vib && navigator.vibrate) try{ navigator.vibrate(p) }catch(e){} }
+let musicSrc = null;
+function music(){
+  const a = ac(); if(!a) return; loadBufs();
+  musicGain.gain.setTargetAtTime(save.set.music ? .55 : 0, a.currentTime, .4);
+  if(musicSrc || !save.set.music || !BUF.music) return;
+  musicSrc = a.createBufferSource(); musicSrc.buffer = BUF.music; musicSrc.loop = true;
+  musicSrc.connect(musicGain); musicSrc.start();
+}
+window.octoAudio = () => ({ctx: AC && AC.state, loaded: Object.keys(BUF), music: !!musicSrc});
 
 /* ---------- ring drawing ---------- */
 function mixW(hex, k){ const n = parseInt(hex.slice(1),16), m = c=>Math.round(c+(255-c)*k);
@@ -406,10 +428,10 @@ function render(){
   layout(); hud();
 }
 function hud(){
-  const d = doneCount();
   $('gLvl').textContent = 'Seviye ' + save.level;
-  $('barTxt').textContent = d + '/' + G.sets;
-  $('barFill').style.width = `calc(${d/G.sets*100}% - ${d/G.sets*6}px)`;
+  if(G){ const d = doneCount();
+    $('barTxt').textContent = d + '/' + G.sets;
+    $('barFill').style.width = `calc(${d/G.sets*100}% - ${d/G.sets*6}px)`; }
   $$('.coins').forEach(e=>e.textContent = save.coins);
   $('mLvl').textContent = 'Seviye ' + save.level;
 }
@@ -486,7 +508,7 @@ function startLevel(fresh){
   if(fresh || !G) G = makeLevel(save.level);
   sel = -1; busy = false; show('game'); render(); snapshot();
 }
-$('play').onclick = () => { sfx('click'); music(); startLevel(false); };
+$('play').onclick = () => { sfx('start'); music(); startLevel(false); };
 $('next').onclick = () => { sfx('click'); ov('win', false); startLevel(true); };
 $('double').onclick = e => { const b = e.currentTarget; b.disabled = true; fakeAd(()=>{ save.coins += reward; store(); $('wGain').textContent = '+' + reward*2; sfx('coin'); hud(); }); };
 $('retry').onclick = () => { sfx('click'); ov('lose', false); G.arms = G.start.map(a=>a.slice()); G.over = false; G.revived = false; startLevel(false); };
